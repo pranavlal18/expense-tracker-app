@@ -1,10 +1,7 @@
 import { View, Text, Pressable } from 'react-native';
+import { shiftMonth, toMonthKey } from '../lib/month';
 
-function shiftMonth(monthKey: string, delta: number): string {
-  const [y, m] = monthKey.split('-').map(Number);
-  const d = new Date(y, m - 1 + delta, 1);
-  return d.toISOString().slice(0, 7);
-}
+export { shiftMonth, toMonthKey };
 
 export function MonthPicker({ value, onChange }: { value: string; onChange: (m: string) => void }) {
   return (

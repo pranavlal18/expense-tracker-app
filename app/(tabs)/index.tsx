@@ -4,11 +4,11 @@ import { useExpenses } from '../../context/ExpensesContext';
 import { getMonthlyTotal } from '../../lib/expenses';
 import { formatINR } from '../../lib/currency';
 import { ExpenseItem } from '../../components/ExpenseItem';
-import { MonthPicker } from '../../components/MonthPicker';
+import { MonthPicker, toMonthKey } from '../../components/MonthPicker';
 import { EmptyState } from '../../components/EmptyState';
 export default function Expenses(){
   const { expenses } = useExpenses();
-  const [month,setMonth]=useState(new Date().toISOString().slice(0,7));
+  const [month,setMonth]=useState(()=>toMonthKey(new Date()));
   const list = useMemo(()=>expenses.filter(e=>e.date.startsWith(month)),[expenses,month]);
   const total = getMonthlyTotal(expenses,month);
   return <View style={{flex:1,backgroundColor:'#F2F4F7'}}>
