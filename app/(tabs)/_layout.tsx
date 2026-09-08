@@ -17,7 +17,7 @@ function TabIcon({ name, label, focused, color }: { name: keyof typeof Ionicons.
   }, [focused, scale, labelOpacity]);
 
   return (
-    <View style={{ alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2, paddingVertical: 2, minWidth: 0 }}>
+    <View style={{ alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 2, minWidth: 54 }}>
       <Animated.View style={{ transform: [{ scale }] }}>
         <Ionicons name={name} size={22} color={color} />
       </Animated.View>
@@ -48,7 +48,6 @@ export default function TabLayout() {
         tabBarShowLabel: false,
         tabBarActiveTintColor: TEAL,
         tabBarInactiveTintColor: GREY,
-        tabBarActiveBackgroundColor: MINT,
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
           height: 80,
@@ -57,7 +56,7 @@ export default function TabLayout() {
           borderRadius: 24,
           paddingTop: 6,
           paddingBottom: 6,
-          backgroundColor: '#fff',
+          backgroundColor: '#F3F4F6',
           borderTopWidth: 0,
           elevation: 8,
           shadowColor: '#000',
@@ -65,7 +64,7 @@ export default function TabLayout() {
           shadowRadius: 12,
           shadowOffset: { width: 0, height: 4 },
         },
-        tabBarItemStyle: { borderRadius: 18, marginHorizontal: 1, paddingVertical: 2 },
+        tabBarItemStyle: { borderRadius: 18, marginHorizontal: 1, paddingVertical: 2, paddingHorizontal: 8 },
       }}
     >
       <Tabs.Screen
