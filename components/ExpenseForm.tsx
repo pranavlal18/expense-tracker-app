@@ -1,0 +1,128 @@
+import { useState } from 'react';
+import { View, Text, TextInput, Pressable } from 'react-native';
+import type { Expense } from '../types/expense';
+import { toDayKey } from '../lib/expenses';
+import { validateExpenseInput } from '../lib/expenseValidation';
+import type { ExpenseFormInput } from '../lib/expenseValidation';
+
+export { validateExpenseInput };
+export type { ExpenseFormInput };
+
+export type ExpenseFormValue = {
+  amount: number;
+  category: string;
+  date: string;
+  note: string;
+};
+
+export type ExpenseFormProps = {
+  initial?: Partial<Expense>;
+  categories: string[];
+  onSubmit(v: ExpenseFormValue): void;
+  submitLabel: string;
+};
+
+function toDayInput(iso?: string): string {
+  if (iso) {
+    const day = toDayKey(iso);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
+  }
+  return toDayKey(new Date().toISOString());
+}
+
+export function ExpenseForm({ initial, categories, onSubmit, submitLabel }: ExpenseFormProps) {
+  const [amount, setAmount] = useState(initial?.amount != null ? String(initial.amount) : '');
+  const [category, setCategory] = useState(initial?.category ?? '');
+  const [date, setDate] = useState(() => toDayInput(initial?.date));
+  const [note, setNote] = useState(initial?.note ?? '');
+  const [errors, setErrors] = useState<string[]>([]);
+
+  const handleSubmit = () => {
+    const parsed = Number(amount);
+    const isoDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T12:00:00.000Z` : date;
+    const errs = validateExpenseInput({ amount: parsed, category, date: isoDate, note });
+    setErrors(errs);
+    if (errs.length === 0) {
+      onSubmit({ amount: parsed, category: category.trim(), date: isoDate, note });
+    }
+  };
+
+  return (
+    <View style={{ backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' }}>
+      <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Amount (₹)</Text>
+        <TextInput
+          value={amount}
+          onChangeText={setAmount}
+          placeholder="0"
+          keyboardType="numeric"
+          testID="amount-input"
+          style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
+        />
+      </View>
+      <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Category</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {categories.map((c) => {
+            const selected = c === category;
+            return (
+              <Pressable
+                key={c}
+                onPress={() => setCategory(c)}
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
+                  borderRadius: 16,
+                  borderWidth: 1,
+                  borderColor: selected ? '#1D4ED8' : '#E5E7EB',
+                  backgroundColor: selected ? '#1D4ED8' : '#fff',
+                }}
+              >
+                <Text style={{ color: selected ? '#fff' : '#111827', fontSize: 13, fontWeight: '600' }}>{c}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+      <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Date (yyyy-MM-dd)</Text>
+        <TextInput
+          value={date}
+          onChangeText={setDate}
+          placeholder="yyyy-MM-dd"
+          testID="date-input"
+          style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
+        />
+      </View>
+      <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Note (optional, max 140)</Text>
+        <TextInput
+          value={note}
+          onChangeText={setNote}
+          placeholder="Add a note"
+          multiline
+          maxLength={140}
+          testID="note-input"
+          style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16, minHeight: 48 }}
+        />
+      </View>
+      {errors.length > 0 && (
+        <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+          {errors.map((e) => (
+            <Text key={e} style={{ color: '#DC2626', fontSize: 13, marginBottom: 4 }}>
+              {e}
+            </Text>
+          ))}
+        </View>
+      )}
+      <View style={{ padding: 16 }}>
+        <Pressable
+          onPress={handleSubmit}
+          style={{ backgroundColor: '#1D4ED8', borderRadius: 8, padding: 14, alignItems: 'center' }}
+        >
+          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{submitLabel}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
