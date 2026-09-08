@@ -7,12 +7,22 @@
     "icon": "./assets/images/icon.png",
     "scheme": "expensetracker",
     "userInterfaceStyle": "automatic",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
 
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.prana.expensetracker"
     },
 
     "android": {
+      "package": "com.prana.expensetracker",
       "adaptiveIcon": {
         "backgroundColor": "#10B8A0",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
