@@ -45,5 +45,10 @@
     "preset": "ts-jest",
     "testEnvironment": "node"
   },
-  "private": true
+  "private": true,
+  "expo": {
+    "install": {
+      "exclude": ["jest", "@types/jest", "ts-jest"]
+    }
+  }
 }
