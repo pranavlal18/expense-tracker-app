@@ -3,7 +3,7 @@ import { loadJSON, saveJSON } from '../lib/storage';
 import { buildSettledExpense } from './settleHelper';
 import type { Expense, Loan } from '../types/expense';
 const EXP='@expense-tracker:expenses-v1', LOAN='@expense-tracker:loans-v1', CAT='@expense-tracker:categories-v1';
-type Ctx = { expenses: Expense[]; loans: Loan[]; categories: string[]; addExpense(e: Expense): Promise<void>; updateExpense(e: Expense): Promise<void>; removeExpense(id: string): Promise<void>; addLoan(l: Loan): Promise<void>; settleLoan(id: string, settledISO: string): Promise<void>; };
+type Ctx = { expenses: Expense[]; loans: Loan[]; categories: string[]; addExpense(e: Expense): Promise<void>; updateExpense(e: Expense): Promise<void>; removeExpense(id: string): Promise<void>; addLoan(l: Loan): Promise<void>; settleLoan(id: string, settledISO: string): Promise<void>; importAll(expenses: Expense[], loans: Loan[]): Promise<void>; };
 const C = createContext<Ctx | null>(null);
 export function ExpensesProvider({ children }: { children: React.ReactNode }) {
   const [expenses,setExpenses]=useState<Expense[]>([]);
@@ -23,6 +23,10 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
       const updated = loans.map(l=>l.id===id?{...l,status:'settled' as const,settledDate:settledISO}:l);
       await persistLoan(updated);
       if(loan.type==='borrowed'){ const exp = buildSettledExpense(loan, settledISO); await persistExp([exp,...expenses]); }
+    },
+    importAll: async (e, l)=>{
+      setExpenses(e); setLoans(l);
+      await saveJSON(EXP, e); await saveJSON(LOAN, l);
     },
   }}>{children}</C.Provider>;
 }
