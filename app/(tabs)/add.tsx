@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import { View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useExpenses } from '../../context/ExpensesContext';
 import { ExpenseForm } from '../../components/ExpenseForm';
 import { toNoonISO, toTodayLocalKey } from '../../lib/month';
@@ -8,8 +8,8 @@ import type { Expense } from '../../types/expense';
 
 export default function AddScreen() {
   const { addExpense, categories, addCategory } = useExpenses();
-  const router = useRouter();
   const { date } = useLocalSearchParams<{ date?: string }>();
+  const [resetKey, setResetKey] = useState(0);
 
   const prefillISO = useMemo(() => {
     if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -19,7 +19,7 @@ export default function AddScreen() {
     return toNoonISO(toTodayLocalKey());
   }, [date]);
 
-  const handleSubmit = async (v: { amount: number; category: string; date: string; note: string }) => {
+  const handleSubmit = useCallback(async (v: { amount: number; category: string; date: string; note: string }) => {
     const now = new Date().toISOString();
     const expense: Expense = {
       id: `exp_${Date.now()}`,
@@ -31,12 +31,13 @@ export default function AddScreen() {
       updatedAt: now,
     };
     await addExpense(expense);
-    router.back();
-  };
+    // Reset the form to blank state for the next entry
+    setResetKey((k) => k + 1);
+  }, [addExpense]);
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F2F4F7', padding: 16 }}>
-        <ExpenseForm initial={{ date: prefillISO }} categories={categories} onSubmit={handleSubmit} submitLabel="Save Expense" onAddCategory={addCategory} />
+        <ExpenseForm key={resetKey} initial={{ date: prefillISO }} categories={categories} onSubmit={handleSubmit} submitLabel="Save Expense" onAddCategory={addCategory} />
     </View>
   );
 }
