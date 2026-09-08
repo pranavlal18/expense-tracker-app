@@ -1,4 +1,5 @@
 import { toDayKey } from './expenses';
+import { toTodayLocalKey } from './month';
 
 export type ExpenseFormInput = {
   amount: number;
@@ -22,7 +23,7 @@ export function validateExpenseInput(input: ExpenseFormInput): string[] {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) {
       errors.push('Date is invalid');
     } else {
-      const todayKey = toDayKey(new Date().toISOString());
+      const todayKey = toTodayLocalKey();
       if (dayKey > todayKey) {
         errors.push('Date cannot be in the future');
       }

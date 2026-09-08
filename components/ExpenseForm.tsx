@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import type { Expense } from '../types/expense';
 import { toDayKey } from '../lib/expenses';
+import { toTodayLocalKey } from '../lib/month';
 import { validateExpenseInput } from '../lib/expenseValidation';
 import type { ExpenseFormInput } from '../lib/expenseValidation';
 
@@ -27,7 +28,7 @@ function toDayInput(iso?: string): string {
     const day = toDayKey(iso);
     if (/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
   }
-  return toDayKey(new Date().toISOString());
+  return toTodayLocalKey();
 }
 
 export function ExpenseForm({ initial, categories, onSubmit, submitLabel }: ExpenseFormProps) {
@@ -74,8 +75,8 @@ export function ExpenseForm({ initial, categories, onSubmit, submitLabel }: Expe
                   paddingVertical: 8,
                   borderRadius: 16,
                   borderWidth: 1,
-                  borderColor: selected ? '#1D4ED8' : '#E5E7EB',
-                  backgroundColor: selected ? '#1D4ED8' : '#fff',
+                  borderColor: selected ? '#10B8A0' : '#E5E7EB',
+                  backgroundColor: selected ? '#10B8A0' : '#fff',
                 }}
               >
                 <Text style={{ color: selected ? '#fff' : '#111827', fontSize: 13, fontWeight: '600' }}>{c}</Text>
@@ -118,7 +119,7 @@ export function ExpenseForm({ initial, categories, onSubmit, submitLabel }: Expe
       <View style={{ padding: 16 }}>
         <Pressable
           onPress={handleSubmit}
-          style={{ backgroundColor: '#1D4ED8', borderRadius: 8, padding: 14, alignItems: 'center' }}
+          style={{ backgroundColor: '#10B8A0', borderRadius: 8, padding: 14, alignItems: 'center' }}
         >
           <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{submitLabel}</Text>
         </Pressable>

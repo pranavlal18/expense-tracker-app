@@ -7,11 +7,11 @@ export function MonthPicker({ value, onChange }: { value: string; onChange: (m: 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#fff', borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
       <Pressable onPress={() => onChange(shiftMonth(value, -1))} style={{ padding: 8 }}>
-        <Text style={{ fontSize: 16, fontWeight: '700', color: '#1D4ED8' }}>{'<'}</Text>
+        <Text style={{ fontSize: 16, fontWeight: '700', color: '#10B8A0' }}>{'<'}</Text>
       </Pressable>
       <Text style={{ fontSize: 14, fontWeight: '600' }}>{value}</Text>
       <Pressable onPress={() => onChange(shiftMonth(value, 1))} style={{ padding: 8 }}>
-        <Text style={{ fontSize: 16, fontWeight: '700', color: '#1D4ED8' }}>{'>'}</Text>
+        <Text style={{ fontSize: 16, fontWeight: '700', color: '#10B8A0' }}>{'>'}</Text>
       </Pressable>
     </View>
   );

@@ -116,7 +116,7 @@ export default function StatsScreen() {
                   </Text>
                 </View>
                 <View style={{ height: 10, backgroundColor: '#E5E7EB', borderRadius: 5, overflow: 'hidden' }}>
-                  <View style={{ height: 10, width: `${pct}%` as DimensionValue, backgroundColor: '#1D4ED8', borderRadius: 5 }} />
+                  <View style={{ height: 10, width: `${pct}%` as DimensionValue, backgroundColor: '#10B8A0', borderRadius: 5 }} />
                 </View>
               </View>
             );
@@ -129,15 +129,15 @@ export default function StatsScreen() {
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <Pressable
             onPress={handleExport}
-            style={{ flex: 1, backgroundColor: '#1D4ED8', padding: 12, borderRadius: 8, alignItems: 'center' }}
+            style={{ flex: 1, backgroundColor: '#10B8A0', padding: 12, borderRadius: 8, alignItems: 'center' }}
           >
             <Text style={{ color: '#fff', fontWeight: '700' }}>Export</Text>
           </Pressable>
           <Pressable
             onPress={handleImport}
-            style={{ flex: 1, backgroundColor: '#fff', padding: 12, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: '#1D4ED8' }}
+            style={{ flex: 1, backgroundColor: '#fff', padding: 12, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: '#10B8A0' }}
           >
-            <Text style={{ color: '#1D4ED8', fontWeight: '700' }}>Import</Text>
+            <Text style={{ color: '#10B8A0', fontWeight: '700' }}>Import</Text>
           </Pressable>
         </View>
       </View>

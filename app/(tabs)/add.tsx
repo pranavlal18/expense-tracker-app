@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useExpenses } from '../../context/ExpensesContext';
 import { ExpenseForm } from '../../components/ExpenseForm';
+import { toNoonISO, toTodayLocalKey } from '../../lib/month';
 import type { Expense } from '../../types/expense';
 
 export default function AddScreen() {
@@ -11,12 +12,11 @@ export default function AddScreen() {
   const { date } = useLocalSearchParams<{ date?: string }>();
 
   const prefillISO = useMemo(() => {
-    const nowISO = new Date().toISOString();
     if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
       // ISO noon-anchor convention: pin to noon UTC to keep the calendar day stable.
-      return `${date}T12:00:00.000Z`;
+      return toNoonISO(date);
     }
-    return nowISO;
+    return toNoonISO(toTodayLocalKey());
   }, [date]);
 
   const handleSubmit = async (v: { amount: number; category: string; date: string; note: string }) => {

@@ -2,17 +2,17 @@ import { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useExpenses } from '../../context/ExpensesContext';
 import { formatINR } from '../../lib/currency';
-import { toDayKey } from '../../lib/expenses';
+import { toNoonISO, toTodayLocalKey } from '../../lib/month';
 import { splitLoans, validateLoanInput } from '../../lib/loans';
 import type { Loan, LoanType } from '../../types/expense';
 
 function toDayInput(): string {
-  return toDayKey(new Date().toISOString());
+  return toTodayLocalKey();
 }
 
 function toISODate(day: string): string {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(day)) return `${day}T12:00:00.000Z`;
-  return new Date().toISOString();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(day)) return toNoonISO(day);
+  return toNoonISO(toTodayLocalKey());
 }
 
 function LoanCard({ loan, onSettle }: { loan: Loan; onSettle?: (loan: Loan) => void }) {
@@ -41,7 +41,7 @@ function LoanCard({ loan, onSettle }: { loan: Loan; onSettle?: (loan: Loan) => v
         {onSettle && (
           <Pressable
             onPress={() => onSettle(loan)}
-            style={{ marginTop: 6, backgroundColor: '#1D4ED8', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 }}
+            style={{ marginTop: 6, backgroundColor: '#10B8A0', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 }}
           >
             <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Settle</Text>
           </Pressable>
@@ -87,13 +87,14 @@ export default function LoansScreen() {
   };
 
   const handleSettle = (loan: Loan) => {
+    const settledISO = toNoonISO(toTodayLocalKey());
     const message =
       loan.type === 'borrowed'
-        ? `Settling will add a Loan Repayment expense in the settled month (${toDayKey(new Date().toISOString()).slice(0, 7)}).`
+        ? `Settling will add a Loan Repayment expense in the settled month (${settledISO.slice(0, 7)}).`
         : 'Settling will only mark the loan as settled.';
     Alert.alert('Settle loan?', `${loan.person} • ${formatINR(loan.amount)}\n${message}`, [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Settle', onPress: () => settleLoan(loan.id, new Date().toISOString()) },
+      { text: 'Settle', onPress: () => settleLoan(loan.id, settledISO) },
     ]);
   };
 
@@ -140,8 +141,8 @@ export default function LoansScreen() {
                       paddingVertical: 8,
                       borderRadius: 16,
                       borderWidth: 1,
-                      borderColor: selected ? '#1D4ED8' : '#E5E7EB',
-                      backgroundColor: selected ? '#1D4ED8' : '#fff',
+                      borderColor: selected ? '#10B8A0' : '#E5E7EB',
+                      backgroundColor: selected ? '#10B8A0' : '#fff',
                     }}
                   >
                     <Text style={{ color: selected ? '#fff' : '#111827', fontSize: 13, fontWeight: '600' }}>
@@ -185,7 +186,7 @@ export default function LoansScreen() {
             <Pressable
               onPress={handleAdd}
               testID="add-loan-button"
-              style={{ backgroundColor: '#1D4ED8', borderRadius: 8, padding: 14, alignItems: 'center' }}
+              style={{ backgroundColor: '#10B8A0', borderRadius: 8, padding: 14, alignItems: 'center' }}
             >
               <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>Add Loan</Text>
             </Pressable>

@@ -33,7 +33,7 @@ export default function CalendarScreen() {
       <Calendar
         markedDates={markedDates}
         onDayPress={(day) => setSelected(day.dateString)}
-        theme={{ selectedDayBackgroundColor: '#1D4ED8', dotColor: '#1D4ED8' }}
+        theme={{ selectedDayBackgroundColor: '#10B8A0', dotColor: '#10B8A0' }}
       />
       <View style={{ backgroundColor: '#fff', margin: 16, marginBottom: 0, padding: 16, borderRadius: 12 }}>
         <Text style={{ fontSize: 14, color: '#6B7280' }}>{selected}</Text>
@@ -46,7 +46,7 @@ export default function CalendarScreen() {
           <EmptyState title="No expenses this day" cta={`Add for ${selected}`} />
           <Pressable
             onPress={() => router.push(`/add?date=${selected}`)}
-            style={{ backgroundColor: '#1D4ED8', marginHorizontal: 16, padding: 12, borderRadius: 8, alignItems: 'center' }}
+            style={{ backgroundColor: '#10B8A0', marginHorizontal: 16, padding: 12, borderRadius: 8, alignItems: 'center' }}
           >
             <Text style={{ color: '#fff', fontWeight: '700' }}>{`Add for ${selected}`}</Text>
           </Pressable>

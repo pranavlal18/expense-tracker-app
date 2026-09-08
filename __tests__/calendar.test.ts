@@ -15,7 +15,7 @@ test('marks days with expenses via dot', () => {
 test('selected day is marked selected with billing blue', () => {
   const marked = buildMarkedDates(sample, '2026-09-08');
   expect(marked['2026-09-08'].selected).toBe(true);
-  expect(marked['2026-09-08'].selectedColor).toBe('#1D4ED8');
+  expect(marked['2026-09-08'].selectedColor).toBe('#10B8A0');
 });
 
 test('selected day with expenses gets dot and selected', () => {

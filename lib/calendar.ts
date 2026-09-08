@@ -20,10 +20,10 @@ export function buildMarkedDates(
     seen.add(day);
     const total = getDayTotal(expenses, day);
     if (total > 0) {
-      marked[day] = { marked: true, dotColor: '#1D4ED8' };
+      marked[day] = { marked: true, dotColor: '#10B8A0' };
     }
   }
   const prev = marked[selected] ?? {};
-  marked[selected] = { ...prev, selected: true, selectedColor: '#1D4ED8' };
+  marked[selected] = { ...prev, selected: true, selectedColor: '#10B8A0' };
   return marked;
 }
