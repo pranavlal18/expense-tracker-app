@@ -7,10 +7,19 @@ import { EmptyState } from '../../components/EmptyState';
 
 export default function EditExpenseScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { expenses, categories, updateExpense, removeExpense } = useExpenses();
+  const { expenses, categories, updateExpense, removeExpense, addCategory, loaded } = useExpenses();
   const router = useRouter();
 
   const expense = typeof id === 'string' ? expenses.find((e) => e.id === id) : undefined;
+
+  if (!loaded) {
+    return (
+      <>
+        <Stack.Screen options={{ title: 'Edit Expense' }} />
+        <EmptyState title="Loading…" cta="Please wait" />
+      </>
+    );
+  }
 
   if (!expense) {
     return (
@@ -56,6 +65,7 @@ export default function EditExpenseScreen() {
           categories={categories}
           onSubmit={handleSave}
           submitLabel="Save Changes"
+          onAddCategory={addCategory}
         />
         <Pressable
           onPress={handleDelete}

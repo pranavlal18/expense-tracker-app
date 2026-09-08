@@ -59,6 +59,26 @@ test('validateBackup throws on non-object input', () => {
   expect(() => validateBackup('string')).toThrow();
 });
 
+test('validateBackup defaults categories when absent (backward compatible)', () => {
+  const json = { version: 1, exportedAt: new Date().toISOString(), expenses: [validExpense], loans: [validLoan] };
+  const result = validateBackup(json);
+  expect(result.categories.length).toBeGreaterThan(0);
+  expect(result.categories).toContain('Food');
+});
+
+test('validateBackup accepts provided categories and throws on invalid', () => {
+  const base = { version: 1, exportedAt: new Date().toISOString(), expenses: [], loans: [] };
+  expect(validateBackup({ ...base, categories: ['Food', 'Pets'] }).categories).toEqual(['Food', 'Pets']);
+  expect(() => validateBackup({ ...base, categories: ['Food', ''] })).toThrow();
+  expect(() => validateBackup({ ...base, categories: [] })).toThrow();
+});
+
+test('buildBackup includes a copy of categories', () => {
+  const cats = ['Food', 'Pets'];
+  const out = buildBackup([], [], cats);
+  expect(out.categories).toEqual(cats);
+  expect(out.categories).not.toBe(cats);
+});
 test('buildBackup returns version 1 + exportedAt ISO', () => {
   const out = buildBackup([validExpense as any], [validLoan as any]) as any;
   expect(out.version).toBe(1);

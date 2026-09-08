@@ -25,7 +25,7 @@ export default function CalendarScreen() {
   const [selected, setSelected] = useState<string>(() => toTodayLocal());
 
   const markedDates = useMemo(() => buildMarkedDates(expenses, selected), [expenses, selected]);
-  const dayExpenses = useMemo(() => getExpensesByDate(expenses, selected), [expenses, selected]);
+  const dayExpenses = useMemo(() => getExpensesByDate(expenses, selected).sort((a, b) => b.date.localeCompare(a.date)), [expenses, selected]);
   const dayTotal = getDayTotal(expenses, selected);
 
   return (

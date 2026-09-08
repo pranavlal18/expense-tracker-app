@@ -7,7 +7,7 @@ import { toNoonISO, toTodayLocalKey } from '../../lib/month';
 import type { Expense } from '../../types/expense';
 
 export default function AddScreen() {
-  const { addExpense, categories } = useExpenses();
+  const { addExpense, categories, addCategory } = useExpenses();
   const router = useRouter();
   const { date } = useLocalSearchParams<{ date?: string }>();
 
@@ -36,7 +36,7 @@ export default function AddScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F2F4F7', padding: 16 }}>
-      <ExpenseForm initial={{ date: prefillISO }} categories={categories} onSubmit={handleSubmit} submitLabel="Save Expense" />
+        <ExpenseForm initial={{ date: prefillISO }} categories={categories} onSubmit={handleSubmit} submitLabel="Save Expense" onAddCategory={addCategory} />
     </View>
   );
 }

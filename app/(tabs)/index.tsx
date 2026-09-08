@@ -9,7 +9,7 @@ import { EmptyState } from '../../components/EmptyState';
 export default function Expenses(){
   const { expenses } = useExpenses();
   const [month,setMonth]=useState(()=>toMonthKey(new Date()));
-  const list = useMemo(()=>expenses.filter(e=>e.date.startsWith(month)),[expenses,month]);
+  const list = useMemo(()=>expenses.filter(e=>e.date.startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date)),[expenses,month]);
   const total = getMonthlyTotal(expenses,month);
   return <View style={{flex:1,backgroundColor:'#F2F4F7'}}>
     <View style={{backgroundColor:'#10B8A0',padding:16}}><Text style={{color:'#fff',fontSize:14}}>{month}</Text><Text style={{color:'#fff',fontSize:22,fontWeight:'800'}}>{formatINR(total)}</Text></View>

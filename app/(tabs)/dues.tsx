@@ -53,7 +53,15 @@ function LoanCard({ loan, onSettle }: { loan: Loan; onSettle?: (loan: Loan) => v
 
 export default function LoansScreen() {
   const { loans, addLoan, settleLoan } = useExpenses();
-  const { toPay, toGet, settled } = useMemo(() => splitLoans(loans), [loans]);
+  const { toPay, toGet, settled } = useMemo(() => {
+    const s = splitLoans(loans);
+    const byGivenDesc = (a: Loan, b: Loan) => b.dateGiven.localeCompare(a.dateGiven);
+    return {
+      toPay: [...s.toPay].sort(byGivenDesc),
+      toGet: [...s.toGet].sort(byGivenDesc),
+      settled: [...s.settled].sort((a, b) => (b.settledDate ?? b.dateGiven).localeCompare(a.settledDate ?? a.dateGiven)),
+    };
+  }, [loans]);
 
   const [person, setPerson] = useState('');
   const [amount, setAmount] = useState('');

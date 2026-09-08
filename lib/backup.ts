@@ -1,8 +1,10 @@
 import type { Expense, Loan } from '../types/expense';
+import { DEFAULT_CATEGORIES, isCategoryList } from './categories';
 
 export type BackupData = {
   expenses: Expense[];
   loans: Loan[];
+  categories: string[];
 };
 
 function isNonEmptyString(v: unknown): v is string {
@@ -43,19 +45,25 @@ export function validateBackup(json: unknown): BackupData {
   if (!Array.isArray(o.loans)) throw new Error('Invalid backup: loans must be an array');
   for (const e of o.expenses) validateExpense(e);
   for (const l of o.loans) validateLoan(l);
-  return { expenses: o.expenses as Expense[], loans: o.loans as Loan[] };
+  // Categories are optional for backward compatibility with older backups.
+  const categories = o.categories === undefined ? [...DEFAULT_CATEGORIES] : o.categories;
+  if (!isCategoryList(categories) || categories.length === 0)
+    throw new Error('Invalid backup: categories must be a non-empty string array');
+  return { expenses: o.expenses as Expense[], loans: o.loans as Loan[], categories };
 }
 
-export function buildBackup(expenses: Expense[], loans: Loan[]): {
+export function buildBackup(expenses: Expense[], loans: Loan[], categories: string[] = [...DEFAULT_CATEGORIES]): {
   version: 1;
   exportedAt: string;
   expenses: Expense[];
   loans: Loan[];
+  categories: string[];
 } {
   return {
     version: 1,
     exportedAt: new Date().toISOString(),
     expenses,
     loans,
+    categories: [...categories],
   };
 }
