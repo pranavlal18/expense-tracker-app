@@ -1,31 +1,19 @@
-import { StyleSheet } from 'react-native';
-
-import EditScreenInfo from '@/components/EditScreenInfo';
-import { Text, View } from '@/components/Themed';
-
-export default function TabOneScreen() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Tab One</Text>
-      <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
-      <EditScreenInfo path="app/(tabs)/index.tsx" />
-    </View>
-  );
+import { useMemo, useState } from 'react';
+import { View, Text, FlatList } from 'react-native';
+import { useExpenses } from '../../context/ExpensesContext';
+import { getMonthlyTotal } from '../../lib/expenses';
+import { formatINR } from '../../lib/currency';
+import { ExpenseItem } from '../../components/ExpenseItem';
+import { MonthPicker } from '../../components/MonthPicker';
+import { EmptyState } from '../../components/EmptyState';
+export default function Expenses(){
+  const { expenses } = useExpenses();
+  const [month,setMonth]=useState(new Date().toISOString().slice(0,7));
+  const list = useMemo(()=>expenses.filter(e=>e.date.startsWith(month)),[expenses,month]);
+  const total = getMonthlyTotal(expenses,month);
+  return <View style={{flex:1,backgroundColor:'#F2F4F7'}}>
+    <View style={{backgroundColor:'#1D4ED8',padding:16}}><Text style={{color:'#fff',fontSize:14}}>{month}</Text><Text style={{color:'#fff',fontSize:22,fontWeight:'800'}}>{formatINR(total)}</Text></View>
+    <MonthPicker value={month} onChange={setMonth} />
+    {list.length===0?<EmptyState title="No expenses this month" cta="Tap Add to create bill item" />:<FlatList data={list} keyExtractor={e=>e.id} renderItem={({item})=><ExpenseItem {...item} />} />}
+  </View>;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
-  },
-});
