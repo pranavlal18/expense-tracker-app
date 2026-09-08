@@ -4,7 +4,6 @@ import { useEffect, useRef } from 'react';
 import { Animated, View, type ColorValue } from 'react-native';
 
 const TEAL = '#10B8A0';
-const MINT = '#E6F7F3';
 const GREY = '#9CA3AF';
 
 function TabIcon({ name, label, focused, color }: { name: keyof typeof Ionicons.glyphMap; label: string; focused: boolean; color: ColorValue }) {
@@ -12,14 +11,14 @@ function TabIcon({ name, label, focused, color }: { name: keyof typeof Ionicons.
   const labelOpacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.spring(scale, { toValue: focused ? 1.15 : 1, damping: 15, stiffness: 200, useNativeDriver: true }).start();
-    Animated.timing(labelOpacity, { toValue: focused ? 1 : 0, duration: 150, useNativeDriver: true }).start();
+    Animated.spring(scale, { toValue: 1, damping: 15, stiffness: 200, useNativeDriver: true }).start();
+    Animated.timing(labelOpacity, { toValue: 0, duration: 150, useNativeDriver: true }).start();
   }, [focused, scale, labelOpacity]);
 
   return (
-    <View style={{ alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 2, minWidth: 54 }}>
+    <View style={{ alignItems: 'center', justifyContent: 'center' }}>
       <Animated.View style={{ transform: [{ scale }] }}>
-        <Ionicons name={name} size={22} color={color} />
+        <Ionicons name={name} size={24} color={color} />
       </Animated.View>
       <Animated.Text
         numberOfLines={1}
@@ -27,7 +26,7 @@ function TabIcon({ name, label, focused, color }: { name: keyof typeof Ionicons.
           color,
           fontSize: 10,
           fontWeight: '700',
-          marginTop: 2,
+          marginTop: 0,
           textAlign: 'center',
           opacity: labelOpacity,
           transform: [{ translateY: labelOpacity.interpolate({ inputRange: [0, 1], outputRange: [4, 0] }) }],
@@ -50,21 +49,14 @@ export default function TabLayout() {
         tabBarInactiveTintColor: GREY,
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          height: 80,
-          marginHorizontal: 12,
-          marginBottom: 12,
-          borderRadius: 24,
-          paddingTop: 6,
-          paddingBottom: 6,
-          backgroundColor: '#F3F4F6',
-          borderTopWidth: 0,
-          elevation: 8,
-          shadowColor: '#000',
-          shadowOpacity: 0.08,
-          shadowRadius: 12,
-          shadowOffset: { width: 0, height: 4 },
+          height: 56,
+          backgroundColor: '#fff',
+          borderTopWidth: 1,
+          borderTopColor: '#E5E7EB',
+          elevation: 0,
+          shadowOpacity: 0,
         },
-        tabBarItemStyle: { borderRadius: 18, marginHorizontal: 1, paddingVertical: 2, paddingHorizontal: 8 },
+        tabBarItemStyle: { paddingVertical: 8 },
       }}
     >
       <Tabs.Screen
