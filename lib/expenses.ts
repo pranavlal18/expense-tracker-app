@@ -1,4 +1,7 @@
 import type { Expense } from '../types/expense';
+// ISO noon-anchor convention: dates are stored as full ISO strings anchored at
+// noon UTC (`${day}T12:00:00.000Z`) so that a plain slice keeps the calendar day
+// stable across timezones. Keep slice-based keys verbatim.
 export function toMonthKey(iso: string): string { return iso.slice(0,7); }
 export function toDayKey(iso: string): string { return iso.slice(0,10); }
 export function getMonthlyTotal(expenses: Expense[], monthKey: string): number {

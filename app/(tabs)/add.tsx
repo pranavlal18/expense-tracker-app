@@ -13,7 +13,8 @@ export default function AddScreen() {
   const prefillISO = useMemo(() => {
     const nowISO = new Date().toISOString();
     if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      return `${date}T${nowISO.slice(11)}`;
+      // ISO noon-anchor convention: pin to noon UTC to keep the calendar day stable.
+      return `${date}T12:00:00.000Z`;
     }
     return nowISO;
   }, [date]);

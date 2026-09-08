@@ -20,6 +20,7 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
     addLoan: async l=>persistLoan([l,...loans]),
     settleLoan: async (id, settledISO)=>{
       const loan = loans.find(l=>l.id===id); if(!loan) return;
+      if(loan.status==='settled') return;
       const updated = loans.map(l=>l.id===id?{...l,status:'settled' as const,settledDate:settledISO}:l);
       await persistLoan(updated);
       if(loan.type==='borrowed'){ const exp = buildSettledExpense(loan, settledISO); await persistExp([exp,...expenses]); }

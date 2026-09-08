@@ -28,9 +28,11 @@ function validateLoan(l: unknown): void {
   if (!isNonEmptyString(o.person)) throw new Error('Invalid backup: loan person is required');
   if (typeof o.amount !== 'number' || !Number.isFinite(o.amount) || o.amount <= 0)
     throw new Error('Invalid backup: loan amount must be a number > 0');
-  if (!isNonEmptyString(o.type)) throw new Error('Invalid backup: loan type is required');
+  if (o.type !== 'lent' && o.type !== 'borrowed')
+    throw new Error("Invalid backup: loan type must be 'lent' or 'borrowed'");
   if (!isNonEmptyString(o.dateGiven)) throw new Error('Invalid backup: loan dateGiven is required');
-  if (!isNonEmptyString(o.status)) throw new Error('Invalid backup: loan status is required');
+  if (o.status !== 'pending' && o.status !== 'settled')
+    throw new Error("Invalid backup: loan status must be 'pending' or 'settled'");
   if (!isNonEmptyString(o.createdAt)) throw new Error('Invalid backup: loan createdAt is required');
 }
 

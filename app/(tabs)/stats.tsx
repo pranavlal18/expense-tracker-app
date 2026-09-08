@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View, type DimensionValue } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
@@ -116,7 +116,7 @@ export default function StatsScreen() {
                   </Text>
                 </View>
                 <View style={{ height: 10, backgroundColor: '#E5E7EB', borderRadius: 5, overflow: 'hidden' }}>
-                  <View style={{ height: 10, width: `${pct}%` as unknown as number, backgroundColor: '#1D4ED8', borderRadius: 5 }} />
+                  <View style={{ height: 10, width: `${pct}%` as DimensionValue, backgroundColor: '#1D4ED8', borderRadius: 5 }} />
                 </View>
               </View>
             );
