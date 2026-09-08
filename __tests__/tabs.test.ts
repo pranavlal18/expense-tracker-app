@@ -12,4 +12,5 @@ test('five tabs exist', () => {
   expect(layout).toMatch(/#10B8A0/);
   expect(layout).toMatch(/useNativeDriver/);
   expect(layout).toMatch(/Animated/);
+  expect(layout).toMatch(/numberOfLines/);
 });

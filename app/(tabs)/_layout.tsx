@@ -17,16 +17,18 @@ function TabIcon({ name, label, focused, color }: { name: keyof typeof Ionicons.
   }, [focused, scale, labelOpacity]);
 
   return (
-    <View style={{ alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 4 }}>
+    <View style={{ alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2, paddingVertical: 2, minWidth: 0 }}>
       <Animated.View style={{ transform: [{ scale }] }}>
-        <Ionicons name={name} size={24} color={color} />
+        <Ionicons name={name} size={22} color={color} />
       </Animated.View>
       <Animated.Text
+        numberOfLines={1}
         style={{
           color,
-          fontSize: 11,
+          fontSize: 10,
           fontWeight: '700',
           marginTop: 2,
+          textAlign: 'center',
           opacity: labelOpacity,
           transform: [{ translateY: labelOpacity.interpolate({ inputRange: [0, 1], outputRange: [4, 0] }) }],
         }}
@@ -49,12 +51,12 @@ export default function TabLayout() {
         tabBarActiveBackgroundColor: MINT,
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          height: 72,
+          height: 80,
           marginHorizontal: 12,
           marginBottom: 12,
           borderRadius: 24,
-          paddingTop: 8,
-          paddingBottom: 8,
+          paddingTop: 6,
+          paddingBottom: 6,
           backgroundColor: '#fff',
           borderTopWidth: 0,
           elevation: 8,
@@ -63,7 +65,7 @@ export default function TabLayout() {
           shadowRadius: 12,
           shadowOffset: { width: 0, height: 4 },
         },
-        tabBarItemStyle: { borderRadius: 18, marginHorizontal: 2, paddingVertical: 4 },
+        tabBarItemStyle: { borderRadius: 18, marginHorizontal: 1, paddingVertical: 2 },
       }}
     >
       <Tabs.Screen
