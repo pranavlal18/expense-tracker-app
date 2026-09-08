@@ -51,6 +51,7 @@ function RootLayoutNav() {
       <ExpensesProvider>
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="edit/[id]" options={{ title: 'Edit Expense' }} />
           <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
         </Stack>
       </ExpensesProvider>
