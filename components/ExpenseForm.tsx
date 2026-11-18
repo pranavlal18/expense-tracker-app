@@ -15,15 +15,19 @@ export type ExpenseFormValue = {
   note: string;
 };
 
+export type ExpenseFormHighlight = 'amount' | 'date';
+
 export type ExpenseFormProps = {
   initial?: Partial<Expense>;
   categories: string[];
   onSubmit(v: ExpenseFormValue): void;
   submitLabel: string;
   onAddCategory?: (name: string) => Promise<boolean>;
+  /** Fields filled from a low-confidence scan; rendered with a check-me hint. */
+  highlight?: ExpenseFormHighlight[];
 };
 
-export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddCategory }: ExpenseFormProps) {
+export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddCategory, highlight }: ExpenseFormProps) {
   const [amount, setAmount] = useState(initial?.amount != null ? String(initial.amount) : '');
   const [category, setCategory] = useState(initial?.category ?? '');
   const [date, setDate] = useState(() => dayInputFromISO(initial?.date));
@@ -56,6 +60,11 @@ export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddC
     }
   };
 
+  const lowHint = (field: ExpenseFormHighlight) =>
+    highlight?.includes(field) ? (
+      <Text style={{ color: '#B45309', fontSize: 12, marginTop: 6 }}>Low confidence — please double-check</Text>
+    ) : null;
+
   return (
     <View style={{ backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' }}>
       <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
@@ -68,6 +77,7 @@ export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddC
           testID="amount-input"
           style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
         />
+        {lowHint('amount')}
       </View>
       <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
         <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Category</Text>
@@ -131,6 +141,7 @@ export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddC
           testID="date-input"
           style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
         />
+        {lowHint('date')}
       </View>
       <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
         <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Note (optional, max 140)</Text>

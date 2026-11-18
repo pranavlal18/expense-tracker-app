@@ -46,6 +46,14 @@
       ],
       "expo-sharing",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Expense Tracker to pick a bill photo so it can read the amount on this device.",
+          "cameraPermission": "Allow Expense Tracker to photograph a bill so it can read the amount on this device.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {
