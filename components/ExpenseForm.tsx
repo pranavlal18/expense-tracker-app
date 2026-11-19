@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, Switch, ScrollView } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import type { Expense, Person } from '../types/expense';
 import { dayInputFromISO } from '../lib/month';
 import { validateExpenseInput } from '../lib/expenseValidation';
@@ -97,6 +98,7 @@ export function ExpenseForm({
   });
 
   const [people, setPeople] = useState<Person[]>([]);
+  const [personSearchQuery, setPersonSearchQuery] = useState('');
 
   useEffect(() => {
     loadPeople()
@@ -161,10 +163,38 @@ export function ExpenseForm({
   const customRemainingMinor = totalMinor - customAllocatedMinor;
 
   const togglePersonSelection = (personId: string) => {
-    setSelectedPersonIds((prev) =>
-      prev.includes(personId) ? prev.filter((id) => id !== personId) : [...prev, personId]
-    );
+    setSelectedPersonIds((prev) => {
+      const isSelected = prev.includes(personId);
+      if (isSelected) {
+        setCustomShares((shares) => {
+          const copy = { ...shares };
+          delete copy[personId];
+          return copy;
+        });
+        return prev.filter((id) => id !== personId);
+      } else {
+        return [...prev, personId];
+      }
+    });
   };
+
+  const filteredDirectoryPeople = useMemo(() => {
+    const q = personSearchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return people.filter((p) => {
+      const matchName = p.name.toLowerCase().includes(q);
+      const matchPhone = p.phoneNumbers?.some(
+        (pn) =>
+          (pn.raw && pn.raw.toLowerCase().includes(q)) ||
+          (pn.normalized && pn.normalized.toLowerCase().includes(q))
+      );
+      return matchName || matchPhone;
+    });
+  }, [people, personSearchQuery]);
+
+  const unselectedPeople = useMemo(() => {
+    return people.filter((p) => !selectedPersonIds.includes(p.id));
+  }, [people, selectedPersonIds]);
 
   const handleSubmit = () => {
     const parsed = Number(amount);
@@ -498,49 +528,206 @@ export function ExpenseForm({
               </Pressable>
             </View>
 
-            {/* People Picker */}
-            <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 8 }}>
-              Select Participants ({selectedPersonIds.length} selected)
-            </Text>
-            {people.length === 0 ? (
-              <Text style={{ fontSize: 13, color: '#6B7280', fontStyle: 'italic', marginBottom: 8 }}>
-                No active people found in registry. Add people in the People tab to select them here.
+            {/* Selected Participants Section */}
+            <View style={{ marginBottom: 12 }}>
+              <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
+                Selected Participants ({selectedPersonIds.length})
               </Text>
-            ) : (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  {people.map((p) => {
-                    const isSelected = selectedPersonIds.includes(p.id);
+
+              {selectedPersonIds.length === 0 ? (
+                <Text style={{ fontSize: 12, color: '#6B7280', fontStyle: 'italic', marginBottom: 4 }}>
+                  No participants selected yet. Search below to add from your people directory.
+                </Text>
+              ) : (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 4 }}>
+                  {selectedPersonIds.map((pId) => {
+                    const p = people.find((x) => x.id === pId);
                     return (
                       <Pressable
-                        key={p.id}
-                        onPress={() => togglePersonSelection(p.id)}
-                        testID={`person-chip-${p.id}`}
+                        key={pId}
+                        onPress={() => togglePersonSelection(pId)}
+                        testID={`person-chip-${pId}`}
                         style={{
-                          paddingHorizontal: 12,
-                          paddingVertical: 8,
-                          borderRadius: 20,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          paddingHorizontal: 10,
+                          paddingVertical: 6,
+                          borderRadius: 16,
                           borderWidth: 1,
-                          borderColor: isSelected ? '#10B8A0' : '#D1D5DB',
-                          backgroundColor: isSelected ? '#E6F4F1' : '#fff',
+                          borderColor: '#10B8A0',
+                          backgroundColor: '#E6F4F1',
+                          gap: 6,
                         }}
                       >
-                        <Text
-                          style={{
-                            fontSize: 13,
-                            fontWeight: isSelected ? '700' : '500',
-                            color: isSelected ? '#0D9488' : '#374151',
-                          }}
-                        >
-                          {isSelected ? '✓ ' : '+ '}
-                          {p.name}
+                        <Text style={{ fontSize: 13, fontWeight: '600', color: '#0D9488' }}>
+                          ✓ {p?.name || 'Participant'}
                         </Text>
+                        <Ionicons name="close" size={14} color="#0D9488" />
                       </Pressable>
                     );
                   })}
                 </View>
-              </ScrollView>
-            )}
+              )}
+            </View>
+
+            {/* People Directory Search */}
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: '#F9FAFB',
+                borderWidth: 1,
+                borderColor: '#D1D5DB',
+                borderRadius: 8,
+                paddingHorizontal: 10,
+                marginBottom: 8,
+              }}
+            >
+              <Ionicons name="search-outline" size={16} color="#6B7280" style={{ marginRight: 6 }} />
+              <TextInput
+                value={personSearchQuery}
+                onChangeText={setPersonSearchQuery}
+                placeholder="Search person by name or phone..."
+                placeholderTextColor="#9CA3AF"
+                testID="split-person-search-input"
+                onFocus={() => handleFocusField('split')}
+                style={{
+                  flex: 1,
+                  paddingVertical: 8,
+                  fontSize: 14,
+                  color: '#111827',
+                }}
+              />
+              {personSearchQuery.length > 0 && (
+                <Pressable
+                  onPress={() => setPersonSearchQuery('')}
+                  testID="split-person-search-clear"
+                  hitSlop={8}
+                  style={{ padding: 4 }}
+                >
+                  <Ionicons name="close-circle" size={16} color="#9CA3AF" />
+                </Pressable>
+              )}
+            </View>
+
+            {/* Search Results (when searching) */}
+            {personSearchQuery.trim().length > 0 ? (
+              <View
+                testID="split-person-search-results"
+                style={{
+                  backgroundColor: '#fff',
+                  borderWidth: 1,
+                  borderColor: '#E5E7EB',
+                  borderRadius: 8,
+                  marginBottom: 12,
+                  maxHeight: 180,
+                  overflow: 'hidden',
+                }}
+              >
+                {filteredDirectoryPeople.length === 0 ? (
+                  <View style={{ padding: 12, alignItems: 'center' }}>
+                    <Text style={{ fontSize: 13, color: '#6B7280', textAlign: 'center' }}>
+                      No person found in directory matching "{personSearchQuery.trim()}".
+                    </Text>
+                    <Text style={{ fontSize: 11, color: '#9CA3AF', marginTop: 2, textAlign: 'center' }}>
+                      Make sure the person is added in the People directory.
+                    </Text>
+                  </View>
+                ) : (
+                  <ScrollView nestedScrollEnabled showsVerticalScrollIndicator style={{ maxHeight: 180 }}>
+                    {filteredDirectoryPeople.map((p) => {
+                      const isSelected = selectedPersonIds.includes(p.id);
+                      const primaryPhone = p.phoneNumbers?.[0]?.raw;
+                      return (
+                        <Pressable
+                          key={p.id}
+                          onPress={() => togglePersonSelection(p.id)}
+                          testID={`search-result-person-${p.id}`}
+                          style={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            paddingHorizontal: 12,
+                            paddingVertical: 10,
+                            borderBottomWidth: 1,
+                            borderBottomColor: '#F3F4F6',
+                            backgroundColor: isSelected ? '#F0FDF4' : '#fff',
+                          }}
+                        >
+                          <View style={{ flex: 1, marginRight: 8 }}>
+                            <Text style={{ fontSize: 14, fontWeight: '600', color: '#111827' }}>
+                              {p.name}
+                            </Text>
+                            {primaryPhone && (
+                              <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 1 }}>
+                                {primaryPhone}
+                              </Text>
+                            )}
+                          </View>
+                          <View
+                            style={{
+                              paddingHorizontal: 10,
+                              paddingVertical: 4,
+                              borderRadius: 12,
+                              backgroundColor: isSelected ? '#10B8A0' : '#F3F4F6',
+                            }}
+                          >
+                            <Text
+                              style={{
+                                fontSize: 12,
+                                fontWeight: '600',
+                                color: isSelected ? '#fff' : '#374151',
+                              }}
+                            >
+                              {isSelected ? '✓ In Split' : '+ Add'}
+                            </Text>
+                          </View>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                )}
+              </View>
+            ) : people.length === 0 ? (
+              <Text style={{ fontSize: 13, color: '#6B7280', fontStyle: 'italic', marginBottom: 12 }}>
+                No active people found in directory. Add people in the People tab to select them here.
+              </Text>
+            ) : unselectedPeople.length > 0 ? (
+              /* Quick Suggestions when not searching */
+              <View style={{ marginBottom: 12 }}>
+                <Text style={{ fontSize: 12, fontWeight: '500', color: '#6B7280', marginBottom: 6 }}>
+                  Quick add from directory:
+                </Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  {unselectedPeople.slice(0, 5).map((p) => (
+                    <Pressable
+                      key={p.id}
+                      onPress={() => togglePersonSelection(p.id)}
+                      testID={`person-chip-${p.id}`}
+                      style={{
+                        paddingHorizontal: 10,
+                        paddingVertical: 6,
+                        borderRadius: 16,
+                        borderWidth: 1,
+                        borderColor: '#D1D5DB',
+                        backgroundColor: '#fff',
+                      }}
+                    >
+                      <Text style={{ fontSize: 13, fontWeight: '500', color: '#374151' }}>
+                        + {p.name}
+                      </Text>
+                    </Pressable>
+                  ))}
+                  {unselectedPeople.length > 5 && (
+                    <View style={{ paddingHorizontal: 6, paddingVertical: 6, justifyContent: 'center' }}>
+                      <Text style={{ fontSize: 11, color: '#9CA3AF', fontStyle: 'italic' }}>
+                        +{unselectedPeople.length - 5} more (search above)
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+            ) : null}
 
             {/* Equal Split Summary */}
             {splitMethod === 'equal' && equalSplitDetails && (
