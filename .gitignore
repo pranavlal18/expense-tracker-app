@@ -42,3 +42,11 @@ yarn-error.*
 
 # local tooling (adb/platform-tools used for device debugging)
 .tools/
+
+# gradle and logs
+.gradle/
+**/.gradle/
+*.log
+eas-build.log
+gradle-build-error.log
+test.txt
