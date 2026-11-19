@@ -218,8 +218,34 @@ export function getReconciledObligations(
     });
   }
 
-  // Filter settlements for this counterparty
-  const settlements = state.settlements.filter((s) => isMatch(s.counterparty));
+  // Filter settlements for this counterparty, and incorporate loan repayment events from the ledger
+  const settlements: Settlement[] = [
+    ...state.settlements.filter((s) => isMatch(s.counterparty)),
+  ];
+  const existingSettlementLoanIds = new Set(
+    settlements.map((s) => s.linkedLoanId).filter(Boolean)
+  );
+
+  for (const le of state.ledgerEntries) {
+    if (
+      isMatch(le.counterparty) &&
+      le.sourceType === 'loan' &&
+      (le.eventType === 'repayment_received' || le.eventType === 'repayment_sent') &&
+      !existingSettlementLoanIds.has(le.sourceId)
+    ) {
+      settlements.push({
+        id: le.id,
+        counterparty: le.counterparty,
+        amountMinor: le.amountMinor,
+        direction: le.eventType === 'repayment_received' ? 'received' : 'sent',
+        currency: 'INR',
+        date: le.effectiveDate || le.createdAt,
+        linkedLoanId: le.sourceId,
+        createdAt: le.createdAt,
+      });
+      existingSettlementLoanIds.add(le.sourceId);
+    }
+  }
 
   return reconcileObligationBalances(primaryObligations, settlements);
 }

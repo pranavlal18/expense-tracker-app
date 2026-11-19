@@ -17,7 +17,7 @@ import {
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Contacts from 'expo-contacts/legacy';
-import { addPerson, getPeople, normalizePhone, unarchivePerson } from '../../lib/people';
+import { addPerson, deduplicatePhoneNumbers, getPeople, normalizePhone, unarchivePerson } from '../../lib/people';
 import { useExpenses } from '../../context/ExpensesContext';
 import { formatINR } from '../../lib/currency';
 import { calculateNetBalance } from '../../lib/ledger';
@@ -228,10 +228,12 @@ export default function PeopleScreen() {
   // Select Contact from Device
   const handleSelectContact = async (contact: DeviceContactItem) => {
     const name = contact.name || 'Unnamed Contact';
-    const phones = (contact.phoneNumbers || []).map((pn) => ({
-      raw: pn.number || '',
-      label: pn.label || 'mobile',
-    }));
+    const phones = deduplicatePhoneNumbers(
+      (contact.phoneNumbers || []).map((pn) => ({
+        raw: pn.number || '',
+        label: pn.label || 'mobile',
+      }))
+    );
 
     try {
       const result = await addPerson(name, phones, 'contacts');

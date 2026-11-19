@@ -18,13 +18,15 @@ export function normalizePhone(raw: string): { normalized: string; original: str
   let normalized = original;
   let valid = false;
 
-  // Try parsing the number with India as default country
   try {
-    const parsed = parsePhoneNumberFromString(original, 'IN');
+    let parsed = parsePhoneNumberFromString(original, 'IN');
+    if (!parsed && !original.startsWith('+')) {
+      parsed = parsePhoneNumberFromString('+' + original, 'IN');
+    }
     if (parsed && parsed.isValid()) {
       valid = true;
       // Use parsed.number which already includes country code (+91)
-      // Strip the leading + for internal storage
+      // Strip the leading + for internal storage (e.g. 919876543210)
       normalized = parsed.number.replace(/^\+/, '');
     }
   } catch (e) {
@@ -37,6 +39,50 @@ export function normalizePhone(raw: string): { normalized: string; original: str
   }
 
   return { normalized, original, valid: true };
+}
+
+/**
+ * Deduplicate an array of phone numbers using canonical normalized numbers.
+ * Preserves the original formatted number and label of unique entries.
+ * Distinct phone numbers belonging to the same contact are preserved.
+ */
+export function deduplicatePhoneNumbers<T extends { raw: string; normalized?: string; label?: string }>(
+  phones: T[]
+): (T & { normalized: string })[] {
+  if (!phones || !Array.isArray(phones) || phones.length === 0) return [];
+
+  const seen = new Set<string>();
+  const result: (T & { normalized: string })[] = [];
+
+  for (const item of phones) {
+    if (!item || typeof item.raw !== 'string' || !item.raw.trim()) continue;
+
+    const res = normalizePhone(item.raw);
+    const canonicalNormalized =
+      res.valid && res.normalized
+        ? res.normalized
+        : item.normalized
+        ? item.normalized.replace(/[^\d]/g, '')
+        : item.raw.replace(/[^\d]/g, '');
+    const key = canonicalNormalized || item.raw.trim();
+
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+
+    result.push({
+      ...item,
+      raw: item.raw.trim(),
+      normalized:
+        res.valid && res.normalized
+          ? res.normalized
+          : item.normalized || res.normalized || item.raw.trim(),
+      label: item.label || 'mobile',
+    });
+  }
+
+  return result;
 }
 
 /** Load people from AsyncStorage, with backup recovery and validation. */
@@ -68,7 +114,7 @@ export async function loadPeople(): Promise<Person[]> {
     // Recover only when the primary is missing or genuinely corrupt.
     // Do NOT interpret a valid [] as a reason to restore stale backup.
 
-    // Also validate nested phone number records
+    // Also validate nested phone number records and safely deduplicate
     const fullyValidPeople = validPeople.map((p) => {
       const person = p as Person;
       // Validate phoneNumbers array structure
@@ -80,7 +126,8 @@ export async function loadPeople(): Promise<Person[]> {
       const validatedPhones = (person.phoneNumbers as unknown[]).filter(
         (pn): pn is { raw: string; normalized: string; label?: string } => typeof pn === 'object' && pn !== null && 'raw' in pn && typeof (pn as { raw: string }).raw === 'string' && 'normalized' in pn && typeof (pn as { normalized: string }).normalized === 'string'
       );
-      return { ...person, phoneNumbers: validatedPhones };
+      const deduplicatedPhones = deduplicatePhoneNumbers(validatedPhones);
+      return { ...person, phoneNumbers: deduplicatedPhones };
     });
 
     return fullyValidPeople;
@@ -124,7 +171,8 @@ async function recoverFromBackup(primaryReason: 'missing' | 'corrupted'): Promis
           const validatedPhones = (person.phoneNumbers as unknown[]).filter(
             (pn): pn is { raw: string; normalized: string; label?: string } => typeof pn === 'object' && pn !== null && 'raw' in pn && typeof (pn as { raw: string }).raw === 'string' && 'normalized' in pn && typeof (pn as { normalized: string }).normalized === 'string'
           );
-          return { ...person, phoneNumbers: validatedPhones };
+          const deduplicatedPhones = deduplicatePhoneNumbers(validatedPhones);
+          return { ...person, phoneNumbers: deduplicatedPhones };
         });
 
         // Repopulate primary storage with recovered data
@@ -229,12 +277,15 @@ async function _addPersonUnlocked(
 
   const people = await loadPeople();
 
+  // Deduplicate incoming phone numbers first
+  const uniqueInputPhones = deduplicatePhoneNumbers(phoneNumbers || []);
+
   // Normalize and check for duplicate by normalized phone number
   const matchedExisting: Map<string, Person> = new Map();
   const matchedPhones: string[] = [];
 
-  if (phoneNumbers && phoneNumbers.length > 0) {
-    for (const pn of phoneNumbers) {
+  if (uniqueInputPhones.length > 0) {
+    for (const pn of uniqueInputPhones) {
       const { normalized, valid } = normalizePhone(pn.raw);
       if (valid && normalized.length > 0) {
         for (const existing of people) {
@@ -270,8 +321,8 @@ async function _addPersonUnlocked(
 
   // Normalize the input phone numbers for storage
   const normalizedPhoneNumbers: { raw: string; normalized: string; label?: string }[] = [];
-  if (phoneNumbers && phoneNumbers.length > 0) {
-    for (const pn of phoneNumbers) {
+  if (uniqueInputPhones.length > 0) {
+    for (const pn of uniqueInputPhones) {
       const { normalized, valid } = normalizePhone(pn.raw);
       if (valid && normalized.length > 0) {
         normalizedPhoneNumbers.push({
@@ -355,9 +406,13 @@ export async function updatePerson(
     const people = await loadPeople();
     const index = people.findIndex((p) => p.id === id);
     if (index === -1) return null;
+    const updatedPhones = updates.phoneNumbers
+      ? deduplicatePhoneNumbers(updates.phoneNumbers)
+      : people[index].phoneNumbers;
     const updated: Person = {
       ...people[index],
       ...updates,
+      phoneNumbers: updatedPhones,
       updatedAt: new Date().toISOString(),
     };
     const next = [...people];

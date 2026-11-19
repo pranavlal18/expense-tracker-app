@@ -16,12 +16,17 @@ import {
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { archivePerson, unarchivePerson, findPersonById } from '../../lib/people';
+import { archivePerson, unarchivePerson, findPersonById, deduplicatePhoneNumbers } from '../../lib/people';
 import { useExpenses } from '../../context/ExpensesContext';
 import { formatINR } from '../../lib/currency';
 import { toNoonISO, toTodayLocalKey } from '../../lib/month';
 import { calculateNetBalance, compareLedgerEntriesChronological } from '../../lib/ledger';
 import { rupees, minorUnits } from '../../lib/expenses';
+import {
+  generateStatementData,
+  generateAndShareStatementPDF,
+  type StatementData,
+} from '../../lib/statementService';
 import type { Loan, Person } from '../../types/expense';
 import type { CounterpartyRef, LedgerEntry, SettlementDirection } from '../../types/ledger';
 
@@ -32,9 +37,15 @@ const LIGHT_BG = '#F3F4F6';
 
 export default function PersonDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { loans, settleLoan, financialState, recordSettlement } = useExpenses();
+  const { expenses, loans, settleLoan, financialState, recordSettlement } = useExpenses();
   const [person, setPerson] = useState<Person | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Deduplicate phone numbers for rendering
+  const uniquePhones = useMemo(
+    () => (person?.phoneNumbers ? deduplicatePhoneNumbers(person.phoneNumbers) : []),
+    [person?.phoneNumbers]
+  );
 
   // Settlement Modal State
   const [showSettleModal, setShowSettleModal] = useState(false);
@@ -43,6 +54,35 @@ export default function PersonDetailsScreen() {
   const [settleDate, setSettleDate] = useState(() => toTodayLocalKey());
   const [settleNote, setSettleNote] = useState('');
   const [isSubmittingSettle, setIsSubmittingSettle] = useState(false);
+
+  // Statement Preview Modal State
+  const [showStatementModal, setShowStatementModal] = useState(false);
+  const [statementData, setStatementData] = useState<StatementData | null>(null);
+  const [isSharingPdf, setIsSharingPdf] = useState(false);
+
+  const handleOpenStatement = () => {
+    if (!person) return;
+    const data = generateStatementData({
+      person,
+      expenses,
+      loans,
+      financialState,
+    });
+    setStatementData(data);
+    setShowStatementModal(true);
+  };
+
+  const handleShareStatement = async () => {
+    if (!statementData) return;
+    try {
+      setIsSharingPdf(true);
+      await generateAndShareStatementPDF(statementData);
+    } catch (err: any) {
+      Alert.alert('Error', err?.message || 'Failed to generate or share statement PDF');
+    } finally {
+      setIsSharingPdf(false);
+    }
+  };
 
   const fetchPerson = useCallback(async () => {
     if (!id) return;
@@ -260,9 +300,9 @@ export default function PersonDetailsScreen() {
           </View>
 
           {/* Phone Numbers */}
-          {person.phoneNumbers.length > 0 ? (
+          {uniquePhones.length > 0 ? (
             <View style={styles.phoneList}>
-              {person.phoneNumbers.map((pn, idx) => (
+              {uniquePhones.map((pn, idx) => (
                 <View key={idx} style={styles.phoneRow}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.phoneRaw}>{pn.raw}</Text>
@@ -355,7 +395,7 @@ export default function PersonDetailsScreen() {
             </View>
           </View>
 
-          {/* Record Settlement Action */}
+          {/* Actions */}
           <Pressable style={styles.recordSettlementBtn} onPress={openSettleModal}>
             <Ionicons
               name={netMinor > 0 ? 'arrow-down-circle' : 'arrow-up-circle'}
@@ -370,6 +410,16 @@ export default function PersonDetailsScreen() {
                 ? 'Record Payment Sent'
                 : 'Record Cash Settlement'}
             </Text>
+          </Pressable>
+
+          <Pressable style={styles.statementBtn} onPress={handleOpenStatement}>
+            <Ionicons
+              name="document-text-outline"
+              size={18}
+              color={TEAL}
+              style={{ marginRight: 6 }}
+            />
+            <Text style={styles.statementBtnText}>Generate Statement</Text>
           </Pressable>
         </View>
 
@@ -685,6 +735,173 @@ export default function PersonDetailsScreen() {
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
+      </Modal>
+
+      {/* Statement Preview Modal */}
+      <Modal
+        visible={showStatementModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowStatementModal(false)}
+      >
+        <SafeAreaView style={styles.statementModalOverlay}>
+          <View style={styles.statementModalCard}>
+            <View style={styles.statementModalHeader}>
+              <View>
+                <Text style={styles.statementHeaderTitle}>Expense Statement</Text>
+                <Text style={styles.statementHeaderSubtitle}>
+                  For {statementData?.personName}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => setShowStatementModal(false)}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Ionicons name="close" size={24} color={GREY} />
+              </Pressable>
+            </View>
+
+            {statementData && (
+              <ScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={{ paddingVertical: 8 }}
+                showsVerticalScrollIndicator={true}
+              >
+                {/* Balance Direction Banner */}
+                <View
+                  style={[
+                    styles.statementBanner,
+                    {
+                      backgroundColor:
+                        statementData.balanceDirection === 'RECEIVABLE'
+                          ? '#ECFDF5'
+                          : statementData.balanceDirection === 'PAYABLE'
+                          ? '#FEF2F2'
+                          : '#F3F4F6',
+                      borderColor:
+                        statementData.balanceDirection === 'RECEIVABLE'
+                          ? '#A7F3D0'
+                          : statementData.balanceDirection === 'PAYABLE'
+                          ? '#FECACA'
+                          : '#E5E7EB',
+                    },
+                  ]}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={[
+                        styles.statementBannerBadge,
+                        {
+                          color:
+                            statementData.balanceDirection === 'RECEIVABLE'
+                              ? '#065F46'
+                              : statementData.balanceDirection === 'PAYABLE'
+                              ? '#991B1B'
+                              : '#374151',
+                        },
+                      ]}
+                    >
+                      {statementData.balanceDirection === 'RECEIVABLE'
+                        ? 'RECEIVABLE • They owe you'
+                        : statementData.balanceDirection === 'PAYABLE'
+                        ? 'PAYABLE • You owe them'
+                        : 'SETTLED • All clear'}
+                    </Text>
+                    <Text style={styles.statementDateText}>
+                      Generated on {statementData.generatedDate}
+                    </Text>
+                  </View>
+                  <Text
+                    style={[
+                      styles.statementTotalAmount,
+                      {
+                        color:
+                          statementData.balanceDirection === 'RECEIVABLE'
+                            ? '#059669'
+                            : statementData.balanceDirection === 'PAYABLE'
+                            ? '#DC2626'
+                            : '#4B5563',
+                      },
+                    ]}
+                  >
+                    {formatINR(statementData.totalOutstandingRupees)}
+                  </Text>
+                </View>
+
+                {/* Items List */}
+                <Text style={styles.statementSectionTitle}>
+                  Active Outstanding Obligations ({statementData.items.length})
+                </Text>
+
+                {statementData.items.length === 0 ? (
+                  <View style={styles.statementEmptyBox}>
+                    <Ionicons name="checkmark-circle-outline" size={32} color="#059669" />
+                    <Text style={styles.statementEmptyText}>
+                      No active outstanding obligations. All balances are settled.
+                    </Text>
+                  </View>
+                ) : (
+                  statementData.items.map((item, idx) => (
+                    <View key={item.id || idx} style={styles.statementItemRow}>
+                      <View style={{ flex: 1, marginRight: 8 }}>
+                        <Text style={styles.statementItemDesc}>{item.description}</Text>
+                        <Text style={styles.statementItemDate}>{item.date}</Text>
+                        {item.isPartiallySettled && (
+                          <Text style={styles.statementItemPartial}>
+                            Partially settled (Original: ₹{item.originalAmountRupees.toLocaleString('en-IN')})
+                          </Text>
+                        )}
+                      </View>
+                      <View style={{ alignItems: 'flex-end', justifyContent: 'center' }}>
+                        <Text style={styles.statementItemAmount}>
+                          ₹{item.amountRupees.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </Text>
+                      </View>
+                    </View>
+                  ))
+                )}
+
+                <Text style={styles.statementFooterNote}>
+                  Generated for expense reference.
+                </Text>
+              </ScrollView>
+            )}
+
+            {/* Modal Buttons */}
+            <View style={styles.modalBtnRow}>
+              <Pressable
+                style={[styles.modalBtn, styles.modalCancelBtn]}
+                onPress={() => setShowStatementModal(false)}
+              >
+                <Text style={styles.modalCancelBtnText}>Close</Text>
+              </Pressable>
+
+              <Pressable
+                style={[
+                  styles.modalBtn,
+                  styles.modalSubmitBtn,
+                  isSharingPdf && { opacity: 0.6 },
+                ]}
+                onPress={handleShareStatement}
+                disabled={isSharingPdf}
+              >
+                {isSharingPdf ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Ionicons
+                      name="share-outline"
+                      size={18}
+                      color="#fff"
+                      style={{ marginRight: 6 }}
+                    />
+                    <Text style={styles.modalSubmitBtnText}>Share PDF</Text>
+                  </View>
+                )}
+              </Pressable>
+            </View>
+          </View>
+        </SafeAreaView>
       </Modal>
     </SafeAreaView>
   );
@@ -1122,5 +1339,126 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: '700',
     fontSize: 14,
+  },
+  statementBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: TEAL,
+    paddingVertical: 12,
+    borderRadius: 8,
+    marginTop: 10,
+  },
+  statementBtnText: {
+    color: TEAL,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  statementModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    padding: 16,
+  },
+  statementModalCard: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 20,
+    maxHeight: '90%',
+    flex: 1,
+  },
+  statementModalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E7EB',
+    marginBottom: 12,
+  },
+  statementHeaderTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  statementHeaderSubtitle: {
+    fontSize: 13,
+    color: GREY,
+    marginTop: 2,
+  },
+  statementBanner: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 14,
+    borderRadius: 10,
+    borderWidth: 1,
+    marginBottom: 16,
+  },
+  statementBannerBadge: {
+    fontSize: 12,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+  },
+  statementDateText: {
+    fontSize: 12,
+    color: GREY,
+    marginTop: 2,
+  },
+  statementTotalAmount: {
+    fontSize: 22,
+    fontWeight: '800',
+  },
+  statementSectionTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#374151',
+    marginBottom: 10,
+  },
+  statementItemRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+  },
+  statementItemDesc: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  statementItemDate: {
+    fontSize: 12,
+    color: GREY,
+    marginTop: 2,
+  },
+  statementItemPartial: {
+    fontSize: 11,
+    color: '#059669',
+    marginTop: 2,
+  },
+  statementItemAmount: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  statementEmptyBox: {
+    alignItems: 'center',
+    paddingVertical: 24,
+    gap: 8,
+  },
+  statementEmptyText: {
+    fontSize: 14,
+    color: GREY,
+    textAlign: 'center',
+  },
+  statementFooterNote: {
+    textAlign: 'center',
+    fontSize: 12,
+    color: '#9CA3AF',
+    marginTop: 20,
+    marginBottom: 8,
   },
 });
