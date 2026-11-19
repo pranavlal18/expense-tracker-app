@@ -19,6 +19,10 @@ import {
   getWeekdayAverages,
   getCumulativeSpend,
 } from '../../lib/chartHelpers';
+import {
+  buildMonthlyAnalyticsModel,
+  groupByCategoryPersonal,
+} from '../../lib/analytics';
 import CategoryDonut from '../../components/charts/CategoryDonut';
 import DailyBarChart from '../../components/charts/DailyBarChart';
 import MonthlyTrendChart from '../../components/charts/MonthlyTrendChart';
@@ -53,20 +57,43 @@ export default function StatsScreen() {
   const { expenses, loans, categories, financialState, importAll } = useExpenses();
   const [month, setMonth] = useState(() => toMonthKey(new Date()));
 
-  const list = useMemo(() => expenses.filter((e) => e.date.startsWith(month)), [expenses, month]);
-  const total = getMonthlyTotal(expenses, month);
-  const count = list.length;
-  const dim = daysInMonth(month);
-  const avg = dim > 0 ? total / dim : 0;
-  const byCat = useMemo(() => groupByCategory(list), [list]);
+  const sharedExpensesMap = financialState?.sharedExpenses ?? {};
 
-  // Chart data
-  const dailyTotals = useMemo(() => getDailyTotals(expenses, month), [expenses, month]);
+  const analytics = useMemo(
+    () => buildMonthlyAnalyticsModel(expenses, sharedExpensesMap, month),
+    [expenses, sharedExpensesMap, month]
+  );
+
+  const { personalTotal, grossOutflow, othersAllocated, dailyAveragePersonal, count } = analytics;
+
+  const list = useMemo(() => expenses.filter((e) => e.date.startsWith(month)), [expenses, month]);
+  const byCat = useMemo(
+    () => groupByCategoryPersonal(list, sharedExpensesMap),
+    [list, sharedExpensesMap]
+  );
+
+  // Chart data (unified personal spending)
+  const dailyTotals = useMemo(
+    () => getDailyTotals(expenses, month, sharedExpensesMap),
+    [expenses, month, sharedExpensesMap]
+  );
   const trailingMonths = useMemo(() => getTrailingMonths(month, 6), [month]);
-  const monthlyTotals = useMemo(() => getMonthlyTotals(expenses, trailingMonths), [expenses, trailingMonths]);
-  const topExpenses = useMemo(() => getTopExpenses(expenses, month), [expenses, month]);
-  const weekdayData = useMemo(() => getWeekdayAverages(expenses, month), [expenses, month]);
-  const paceData = useMemo(() => getCumulativeSpend(expenses, month), [expenses, month]);
+  const monthlyTotals = useMemo(
+    () => getMonthlyTotals(expenses, trailingMonths, sharedExpensesMap),
+    [expenses, trailingMonths, sharedExpensesMap]
+  );
+  const topExpenses = useMemo(
+    () => getTopExpenses(expenses, month, 5, sharedExpensesMap),
+    [expenses, month, sharedExpensesMap]
+  );
+  const weekdayData = useMemo(
+    () => getWeekdayAverages(expenses, month, sharedExpensesMap),
+    [expenses, month, sharedExpensesMap]
+  );
+  const paceData = useMemo(
+    () => getCumulativeSpend(expenses, month, sharedExpensesMap),
+    [expenses, month, sharedExpensesMap]
+  );
 
   const handleExport = async () => {
     try {
@@ -139,12 +166,29 @@ export default function StatsScreen() {
       {/* Summary card */}
       <View style={{ backgroundColor: '#fff', margin: 16, padding: 16, borderRadius: 12, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
         <Text style={{ fontSize: 14, color: '#6B7280' }}>{month}</Text>
-        <Text style={{ fontSize: 26, fontWeight: '800', color: '#111827' }}>{formatINR(total)}</Text>
+        <Text style={{ fontSize: 26, fontWeight: '800', color: '#111827' }}>{formatINR(personalTotal)}</Text>
+        <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 2 }}>Personal Spending</Text>
+
         <View style={{ height: 1, backgroundColor: '#E5E7EB', marginVertical: 12 }} />
-        <Text style={{ fontSize: 14, color: '#111827' }}>Bills: {count}</Text>
-        <Text style={{ fontSize: 14, color: '#111827' }}>
-          Avg/day: {formatINR(Math.round(avg * 100) / 100)}
-        </Text>
+
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
+          <Text style={{ fontSize: 14, color: '#111827' }}>Bills: {count}</Text>
+          <Text style={{ fontSize: 14, color: '#111827' }}>
+            Avg/day: {formatINR(Math.round(dailyAveragePersonal * 100) / 100)}
+          </Text>
+        </View>
+
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+          <Text style={{ fontSize: 13, color: '#6B7280' }}>Gross Merchant Outflow:</Text>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: '#111827' }}>{formatINR(grossOutflow)}</Text>
+        </View>
+
+        {othersAllocated > 0 && (
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+            <Text style={{ fontSize: 13, color: '#6B7280' }}>Others' Allocated Shares:</Text>
+            <Text style={{ fontSize: 13, fontWeight: '600', color: '#6366F1' }}>{formatINR(othersAllocated)}</Text>
+          </View>
+        )}
       </View>
 
       {/* Category Donut Chart */}
@@ -156,7 +200,7 @@ export default function StatsScreen() {
       {/* Daily Spending Bar Chart */}
       <View style={cardStyle}>
         <Text style={titleStyle}>Daily Spending</Text>
-        <DailyBarChart data={dailyTotals} average={Math.round(avg)} />
+        <DailyBarChart data={dailyTotals} average={Math.round(dailyAveragePersonal)} />
       </View>
 
       {/* Monthly Trend Line */}
@@ -182,7 +226,7 @@ export default function StatsScreen() {
       <View style={cardStyle}>
         <Text style={titleStyle}>Budget Pace</Text>
         <Text style={subtitleStyle}>Cumulative spend vs. even-pace line</Text>
-        <BudgetPaceChart data={paceData} monthTotal={total} />
+        <BudgetPaceChart data={paceData} monthTotal={personalTotal} />
       </View>
 
       {/* Backup section */}

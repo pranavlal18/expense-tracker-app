@@ -189,3 +189,179 @@ export function getDayPersonalTotal(
     .filter((e) => toDayKey(e.date) === dayKey)
     .reduce((sum, e) => sum + getPersonalSpendingAmount(e, sharedExpensesMap[e.id]), 0);
 }
+
+/**
+ * Canonical Analytics Expense Item representing the unified financial view-model of an expense.
+ * Invariants:
+ * - All monetary calculations use integer paise (minor units).
+ * - Original Expense records are never mutated.
+ * - Debt settlement expenses (linkedLoanId != null) have 0 personal spending and 0 gross merchant outflow.
+ * - Active shared expenses split the merchant outflow between personal spending and others' allocated shares.
+ * - Voided shared expenses preserve the user's financial responsibility for the merchant payment.
+ */
+export interface AnalyticsExpenseItem {
+  id: string;
+  originalExpense: Expense;
+  date: string;
+  category: string;
+  note?: string;
+
+  // Integer amounts in minor units (paise)
+  grossMerchantOutflowMinor: number;
+  personalSpendingMinor: number;
+  othersAllocatedMinor: number;
+
+  // Formatted amounts in major units (rupees) for presentation
+  grossMerchantOutflow: number;
+  personalSpending: number;
+  othersAllocated: number;
+
+  // Domain metadata
+  isShared: boolean;
+  isLoanRepayment: boolean;
+  isVoided: boolean;
+  sharedExpense?: SharedExpense;
+}
+
+/**
+ * Summary metrics for a calendar month in the canonical analytics model.
+ */
+export interface MonthlyAnalyticsModel {
+  monthKey: string;
+  count: number;
+  items: AnalyticsExpenseItem[];
+
+  // Integer totals in minor units (paise)
+  personalTotalMinor: number;
+  grossOutflowMinor: number;
+  othersAllocatedMinor: number;
+
+  // Formatted totals in major units (rupees)
+  personalTotal: number;
+  grossOutflow: number;
+  othersAllocated: number;
+  dailyAveragePersonal: number;
+}
+
+/**
+ * Create a canonical analytics view-model item for a single expense.
+ * Strictly avoids mutating the input expense.
+ */
+export function createAnalyticsExpenseItem(
+  expense: Expense,
+  sharedExpense?: SharedExpense
+): AnalyticsExpenseItem {
+  const isLoanRepayment = isLoanRepaymentExpense(expense);
+  const expenseMinor = minorUnits(expense.amount);
+
+  if (isLoanRepayment) {
+    return {
+      id: expense.id,
+      originalExpense: expense,
+      date: expense.date,
+      category: expense.category,
+      note: expense.note,
+      grossMerchantOutflowMinor: 0,
+      personalSpendingMinor: 0,
+      othersAllocatedMinor: 0,
+      grossMerchantOutflow: 0,
+      personalSpending: 0,
+      othersAllocated: 0,
+      isShared: false,
+      isLoanRepayment: true,
+      isVoided: false,
+    };
+  }
+
+  let personalMinor = expenseMinor;
+  let othersMinor = 0;
+  let isShared = false;
+  let isVoided = false;
+
+  if (sharedExpense) {
+    if (sharedExpense.status === 'active') {
+      validateSharedExpenseAllocations(expense, sharedExpense);
+      personalMinor = getPersonalSpendingMinor(expense, sharedExpense);
+      othersMinor = Math.max(0, expenseMinor - personalMinor);
+      isShared = true;
+    } else if (sharedExpense.status === 'voided') {
+      // Voided split with original merchant expense still present:
+      // The user retains full personal financial responsibility for the merchant payment.
+      personalMinor = expenseMinor;
+      othersMinor = 0;
+      isShared = true;
+      isVoided = true;
+    }
+  }
+
+  return {
+    id: expense.id,
+    originalExpense: expense,
+    date: expense.date,
+    category: expense.category,
+    note: expense.note,
+    grossMerchantOutflowMinor: expenseMinor,
+    personalSpendingMinor: personalMinor,
+    othersAllocatedMinor: othersMinor,
+    grossMerchantOutflow: expenseMinor / 100,
+    personalSpending: personalMinor / 100,
+    othersAllocated: othersMinor / 100,
+    isShared,
+    isLoanRepayment: false,
+    isVoided,
+    sharedExpense,
+  };
+}
+
+/**
+ * Builds the canonical monthly analytics model combining original expenses,
+ * shared expense allocations, and loan repayment exclusions.
+ */
+export function buildMonthlyAnalyticsModel(
+  expenses: Expense[],
+  sharedExpensesMap: Record<string, SharedExpense> = {},
+  monthKey: string
+): MonthlyAnalyticsModel {
+  const items: AnalyticsExpenseItem[] = [];
+  let personalTotalMinor = 0;
+  let grossOutflowMinor = 0;
+  let othersAllocatedMinor = 0;
+  let count = 0;
+
+  for (const exp of expenses) {
+    if (toMonthKey(exp.date) !== monthKey) continue;
+    count++;
+    const item = createAnalyticsExpenseItem(exp, sharedExpensesMap[exp.id]);
+    items.push(item);
+    personalTotalMinor += item.personalSpendingMinor;
+    grossOutflowMinor += item.grossMerchantOutflowMinor;
+    othersAllocatedMinor += item.othersAllocatedMinor;
+  }
+
+  // Calculate days in month for daily average
+  const parts = monthKey.split('-');
+  const y = Number(parts[0]);
+  const m = Number(parts[1]);
+  const dim =
+    Number.isFinite(y) && Number.isFinite(m) && m >= 1 && m <= 12
+      ? new Date(Date.UTC(y, m, 0)).getUTCDate()
+      : 0;
+
+  const personalTotal = personalTotalMinor / 100;
+  const grossOutflow = grossOutflowMinor / 100;
+  const othersAllocated = othersAllocatedMinor / 100;
+  const dailyAveragePersonal = dim > 0 ? personalTotal / dim : 0;
+
+  return {
+    monthKey,
+    count,
+    items,
+    personalTotalMinor,
+    grossOutflowMinor,
+    othersAllocatedMinor,
+    personalTotal,
+    grossOutflow,
+    othersAllocated,
+    dailyAveragePersonal,
+  };
+}

@@ -13,8 +13,14 @@ export const CATEGORY_COLORS: Record<string, string> = {
   Other: '#6B7280',
 };
 
+type TopExpensePropItem = Expense & {
+  personalAmount?: number;
+  originalAmount?: number;
+  isShared?: boolean;
+};
+
 type Props = {
-  expenses: Expense[];
+  expenses: TopExpensePropItem[];
 };
 
 function TopExpensesList({ expenses }: Props) {
@@ -23,12 +29,15 @@ function TopExpensesList({ expenses }: Props) {
   }
 
   const items = expenses.slice(0, 5);
-  const maxAmount = Math.max(...items.map((e) => e.amount), 0) || 1;
+  const maxAmount = Math.max(...items.map((e) => e.personalAmount ?? e.amount), 0) || 1;
 
   return (
     <View>
       {items.map((exp, i) => {
-        const pct = Math.min(100, Math.max(0, (exp.amount / maxAmount) * 100));
+        const personalAmount = exp.personalAmount ?? exp.amount;
+        const originalAmount = exp.originalAmount ?? exp.amount;
+        const isShared = Boolean(exp.isShared && originalAmount !== personalAmount);
+        const pct = Math.min(100, Math.max(0, (personalAmount / maxAmount) * 100));
         const categoryColor = CATEGORY_COLORS[exp.category] ?? CATEGORY_COLORS.Other ?? '#6B7280';
         const hasNote = Boolean(exp.note && exp.note.trim());
         const noteText = hasNote ? exp.note : 'No note';
@@ -72,9 +81,16 @@ function TopExpensesList({ expenses }: Props) {
                 >
                   {noteText}
                 </Text>
-                <Text style={{ fontSize: 13, fontWeight: '700', color: '#111827' }}>
-                  {formatINR(exp.amount)}
-                </Text>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#111827' }}>
+                    {formatINR(personalAmount)}
+                  </Text>
+                  {isShared && (
+                    <Text style={{ fontSize: 10, color: '#6B7280' }}>
+                      Bill: {formatINR(originalAmount)}
+                    </Text>
+                  )}
+                </View>
               </View>
               <Text style={{ fontSize: 11, fontWeight: '600', color: categoryColor, marginBottom: 4 }}>
                 {exp.category}
