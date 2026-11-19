@@ -1,5 +1,5 @@
 import React, { memo, useMemo } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, useWindowDimensions } from 'react-native';
 import { BarChart } from 'react-native-gifted-charts';
 
 export type WeekdayData = {
@@ -10,6 +10,7 @@ export type WeekdayData = {
 
 export type WeekdayChartProps = {
   data: WeekdayData[];
+  cardWidth?: number;
 };
 
 function formatK(n: number): string {
@@ -19,7 +20,20 @@ function formatK(n: number): string {
   return String(Math.round(n));
 }
 
-function WeekdayChart({ data }: WeekdayChartProps) {
+function WeekdayChart({ data, cardWidth }: WeekdayChartProps) {
+  const { width: windowWidth } = useWindowDimensions();
+  const availableWidth = cardWidth ?? Math.max(260, windowWidth - 64);
+  const yAxisLabelWidth = 32;
+  const initialSpacing = 8;
+  const endSpacing = 8;
+  const plotWidth = Math.max(100, availableWidth - yAxisLabelWidth - 4);
+
+  const numBars = data.length || 7;
+  const availableSpan = Math.max(numBars * 10, plotWidth - initialSpacing - endSpacing);
+  const slotWidth = availableSpan / numBars;
+  const barWidth = Math.max(12, Math.min(28, Math.floor(slotWidth * 0.7)));
+  const spacing = Math.max(4, Math.floor((availableSpan - numBars * barWidth) / Math.max(1, numBars - 1)));
+
   const barData = useMemo(() => {
     if (!data || data.length === 0) return [];
     return data.map(({ weekday, label, average }) => {
@@ -50,12 +64,18 @@ function WeekdayChart({ data }: WeekdayChartProps) {
   const niceMax = Math.ceil(maxVal / 1000) * 1000;
 
   return (
-    <View>
+    <View style={{ width: '100%', overflow: 'hidden' }}>
       <BarChart
         data={barData}
         height={110}
-        barWidth={32}
-        spacing={8}
+        width={plotWidth}
+        rulesLength={plotWidth}
+        barWidth={barWidth}
+        spacing={spacing}
+        initialSpacing={initialSpacing}
+        endSpacing={endSpacing}
+        yAxisLabelWidth={yAxisLabelWidth}
+        disableScroll
         noOfSections={3}
         maxValue={niceMax}
         barBorderTopLeftRadius={4}

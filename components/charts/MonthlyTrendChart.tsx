@@ -1,14 +1,23 @@
 import React, { memo, useMemo } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, useWindowDimensions } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 import { formatINR } from '@/lib/currency';
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 type MonthData = { month: string; total: number };
-type Props = { data: MonthData[]; activeMonth: string };
+type Props = { data: MonthData[]; activeMonth: string; cardWidth?: number };
 
-function MonthlyTrendChart({ data, activeMonth }: Props) {
+function MonthlyTrendChart({ data, activeMonth, cardWidth }: Props) {
+  const { width: windowWidth } = useWindowDimensions();
+  const availableWidth = cardWidth ?? Math.max(260, windowWidth - 64);
+  const yAxisLabelWidth = 32;
+  const initialSpacing = 16;
+  const endSpacing = 16;
+  const plotWidth = Math.max(100, availableWidth - yAxisLabelWidth - 4);
+  const numPoints = data.length || 6;
+  const spacing = Math.max(20, Math.floor((plotWidth - initialSpacing - endSpacing) / Math.max(1, numPoints - 1)));
+
   const lineData = useMemo(
     () =>
       data.map(({ month, total }) => {
@@ -49,15 +58,21 @@ function MonthlyTrendChart({ data, activeMonth }: Props) {
   }
 
   const values = data.map((d) => d.total);
-  const maxVal = Math.max(...values) * 1.1;
-  const minVal = Math.min(...values) * 0.85;
+  const maxVal = Math.max(...values, 1) * 1.1;
   const niceMax = Math.ceil(maxVal / 1000) * 1000;
 
   return (
-    <View>
+    <View style={{ width: '100%', overflow: 'hidden' }}>
       <LineChart
         data={lineData}
         height={140}
+        width={plotWidth}
+        rulesLength={plotWidth}
+        initialSpacing={initialSpacing}
+        endSpacing={endSpacing}
+        spacing={spacing}
+        yAxisLabelWidth={yAxisLabelWidth}
+        disableScroll
         curved
         areaChart
         color="#10B8A0"

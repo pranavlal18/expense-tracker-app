@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
@@ -56,6 +56,16 @@ const subtitleStyle = {
 export default function StatsScreen() {
   const { expenses, loans, categories, financialState, importAll } = useExpenses();
   const [month, setMonth] = useState(() => toMonthKey(new Date()));
+  const { width: windowWidth } = useWindowDimensions();
+  const [cardContentWidth, setCardContentWidth] = useState(() => Math.max(260, windowWidth - 64));
+
+  const handleCardLayout = (e: { nativeEvent: { layout: { width: number } } }) => {
+    const w = e.nativeEvent.layout.width;
+    const inner = Math.max(200, Math.floor(w - 32));
+    if (inner !== cardContentWidth) {
+      setCardContentWidth(inner);
+    }
+  };
 
   const sharedExpensesMap = financialState?.sharedExpenses ?? {};
 
@@ -192,22 +202,22 @@ export default function StatsScreen() {
       </View>
 
       {/* Category Donut Chart */}
-      <View style={cardStyle}>
+      <View style={cardStyle} onLayout={handleCardLayout}>
         <Text style={titleStyle}>By Category</Text>
-        <CategoryDonut data={byCat} />
+        <CategoryDonut data={byCat} cardWidth={cardContentWidth} />
       </View>
 
       {/* Daily Spending Bar Chart */}
       <View style={cardStyle}>
         <Text style={titleStyle}>Daily Spending</Text>
-        <DailyBarChart data={dailyTotals} average={Math.round(dailyAveragePersonal)} />
+        <DailyBarChart data={dailyTotals} average={Math.round(dailyAveragePersonal)} cardWidth={cardContentWidth} />
       </View>
 
       {/* Monthly Trend Line */}
       <View style={cardStyle}>
         <Text style={titleStyle}>Monthly Trend</Text>
         <Text style={subtitleStyle}>Last 6 months</Text>
-        <MonthlyTrendChart data={monthlyTotals} activeMonth={month} />
+        <MonthlyTrendChart data={monthlyTotals} activeMonth={month} cardWidth={cardContentWidth} />
       </View>
 
       {/* Top 5 Expenses */}
@@ -219,14 +229,14 @@ export default function StatsScreen() {
       {/* Day-of-Week Pattern */}
       <View style={cardStyle}>
         <Text style={titleStyle}>Spending by Day of Week</Text>
-        <WeekdayChart data={weekdayData} />
+        <WeekdayChart data={weekdayData} cardWidth={cardContentWidth} />
       </View>
 
       {/* Budget Pace */}
       <View style={cardStyle}>
         <Text style={titleStyle}>Budget Pace</Text>
         <Text style={subtitleStyle}>Cumulative spend vs. even-pace line</Text>
-        <BudgetPaceChart data={paceData} monthTotal={personalTotal} />
+        <BudgetPaceChart data={paceData} monthTotal={personalTotal} cardWidth={cardContentWidth} />
       </View>
 
       {/* Backup section */}

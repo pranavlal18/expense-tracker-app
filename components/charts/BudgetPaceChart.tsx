@@ -1,12 +1,21 @@
 import React, { memo, useMemo } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, useWindowDimensions } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 
 type PaceData = { day: number; cumulative: number; pace: number };
-type Props = { data: PaceData[]; monthTotal: number };
+type Props = { data: PaceData[]; monthTotal: number; cardWidth?: number };
 
-function BudgetPaceChart({ data, monthTotal }: Props) {
+function BudgetPaceChart({ data, monthTotal, cardWidth }: Props) {
+  const { width: windowWidth } = useWindowDimensions();
+  const availableWidth = cardWidth ?? Math.max(260, windowWidth - 64);
+  const yAxisLabelWidth = 32;
+  const initialSpacing = 6;
+  const endSpacing = 6;
+  const plotWidth = Math.max(100, availableWidth - yAxisLabelWidth - 4);
+
   const dim = data.length;
+  const spacing = Math.max(2, (plotWidth - initialSpacing - endSpacing) / Math.max(1, dim - 1));
+
   const showLabel = useMemo(() => {
     if (dim === 0) return new Set<number>();
     return new Set([1, Math.round(dim / 4), Math.round(dim / 2), Math.round((dim * 3) / 4), dim]);
@@ -34,25 +43,35 @@ function BudgetPaceChart({ data, monthTotal }: Props) {
   }
 
   const maxCumulative = data[data.length - 1]?.cumulative ?? 0;
-  const maxVal = Math.max(monthTotal * 1.1, maxCumulative * 1.05);
+  const maxVal = Math.max(monthTotal * 1.1, maxCumulative * 1.05, 1);
   const niceMax = Math.ceil(maxVal / 1000) * 1000;
 
   return (
-    <View>
+    <View style={{ width: '100%', overflow: 'hidden' }}>
       <LineChart
         data={actualData}
         data2={paceData}
         height={140}
-        curved
+        width={plotWidth}
+        rulesLength={plotWidth}
+        initialSpacing={initialSpacing}
+        endSpacing={endSpacing}
+        spacing={spacing}
+        yAxisLabelWidth={yAxisLabelWidth}
+        disableScroll
         areaChart
+        areaChart2={false}
         color1="#10B8A0"
         color2="#9CA3AF"
         thickness1={2.5}
         thickness2={1.5}
+        strokeDashArray2={[4, 4]}
         startFillColor1="rgba(16,184,160,0.15)"
         endFillColor1="rgba(16,184,160,0.02)"
         startOpacity1={0.15}
         endOpacity1={0.02}
+        startOpacity2={0}
+        endOpacity2={0}
         hideDataPoints1
         hideDataPoints2
         noOfSections={3}
@@ -69,7 +88,6 @@ function BudgetPaceChart({ data, monthTotal }: Props) {
         xAxisColor="#E5E7EB"
         isAnimated
         animationDuration={600}
-        spacing={Math.max(2, 280 / dim)}
       />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
         <View style={{ width: 16, height: 3, backgroundColor: '#10B8A0', borderRadius: 1 }} />

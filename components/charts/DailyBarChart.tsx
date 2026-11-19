@@ -1,11 +1,24 @@
 import React, { memo, useMemo } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, useWindowDimensions } from 'react-native';
 import { BarChart } from 'react-native-gifted-charts';
 
 type DailyData = { day: number; total: number; dayKey: string };
-type Props = { data: DailyData[]; average: number };
+type Props = { data: DailyData[]; average: number; cardWidth?: number };
 
-function DailyBarChart({ data, average }: Props) {
+function DailyBarChart({ data, average, cardWidth }: Props) {
+  const { width: windowWidth } = useWindowDimensions();
+  const availableWidth = cardWidth ?? Math.max(260, windowWidth - 64);
+  const yAxisLabelWidth = 32;
+  const initialSpacing = 4;
+  const endSpacing = 6;
+  const plotWidth = Math.max(100, availableWidth - yAxisLabelWidth - endSpacing);
+
+  const numDays = data.length || 30;
+  const availableSpan = Math.max(numDays * 4, plotWidth - initialSpacing - 4);
+  const slotWidth = availableSpan / numDays;
+  const barWidth = Math.max(3, Math.min(8, Math.floor(slotWidth * 0.65)));
+  const spacing = Math.max(1, Math.min(4, Math.floor(slotWidth - barWidth)));
+
   const barData = useMemo(() => {
     const showLabel = new Set([1, 5, 10, 15, 20, 25, 30]);
     return data.map(({ day, total }) => ({
@@ -25,14 +38,20 @@ function DailyBarChart({ data, average }: Props) {
   const niceMax = Math.ceil(maxVal / 1000) * 1000;
 
   return (
-    <View>
+    <View style={{ width: '100%', overflow: 'hidden' }}>
       <BarChart
         data={barData}
         height={160}
-        barWidth={Math.max(4, Math.min(8, 280 / data.length - 2))}
-        spacing={Math.max(1, Math.min(3, 280 / data.length - 6))}
+        width={plotWidth}
+        rulesLength={plotWidth}
+        barWidth={barWidth}
+        spacing={spacing}
+        initialSpacing={initialSpacing}
+        endSpacing={endSpacing}
+        yAxisLabelWidth={yAxisLabelWidth}
         noOfSections={4}
         maxValue={niceMax}
+        disableScroll
         yAxisTextStyle={{ color: '#9CA3AF', fontSize: 10 }}
         xAxisLabelTextStyle={{ color: '#9CA3AF', fontSize: 9 }}
         formatYLabel={(v: string) => {

@@ -1,5 +1,5 @@
 import React, { memo, useMemo } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, useWindowDimensions } from 'react-native';
 import { PieChart, type pieDataItem } from 'react-native-gifted-charts';
 import { formatINR } from '@/lib/currency';
 
@@ -15,9 +15,15 @@ export const COLOR_PALETTE = [
 
 export interface CategoryDonutProps {
   data: Record<string, number>;
+  cardWidth?: number;
 }
 
-function CategoryDonut({ data }: CategoryDonutProps) {
+function CategoryDonut({ data, cardWidth }: CategoryDonutProps) {
+  const { width: windowWidth } = useWindowDimensions();
+  const availableWidth = cardWidth ?? Math.max(260, windowWidth - 64);
+  const radius = Math.min(100, Math.max(75, Math.floor(availableWidth * 0.28)));
+  const innerRadius = Math.round(radius * 0.6);
+
   const entries = useMemo(() => {
     if (!data || typeof data !== 'object') return [];
     return Object.entries(data)
@@ -50,24 +56,24 @@ function CategoryDonut({ data }: CategoryDonutProps) {
   const renderCenterLabel = () => (
     <View style={{ alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ fontSize: 12, color: '#6B7280' }}>Total</Text>
-      <Text style={{ fontSize: 18, fontWeight: '800', color: '#111827' }}>
+      <Text style={{ fontSize: radius < 90 ? 15 : 18, fontWeight: '800', color: '#111827' }}>
         {formatINR(total)}
       </Text>
     </View>
   );
 
   return (
-    <View style={{ backgroundColor: '#fff' }}>
+    <View style={{ backgroundColor: '#fff', width: '100%', overflow: 'hidden' }}>
       <View style={{ alignItems: 'center', justifyContent: 'center' }}>
         <PieChart
           data={pieData}
           donut
-          radius={100}
-          innerRadius={60}
+          radius={radius}
+          innerRadius={innerRadius}
           innerCircleColor="#fff"
           showText
           textColor="#fff"
-          textSize={11}
+          textSize={radius < 90 ? 10 : 11}
           fontWeight="600"
           centerLabelComponent={renderCenterLabel}
         />
