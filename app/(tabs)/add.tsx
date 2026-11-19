@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { useExpenses } from '../../context/ExpensesContext';
+import { BillCamera } from '../../components/BillCamera';
 import { ExpenseForm } from '../../components/ExpenseForm';
 import type { ExpenseFormValue } from '../../components/ExpenseForm';
 import { toNoonISO } from '../../lib/month';
@@ -12,12 +13,38 @@ import type { Expense } from '../../types/expense';
 
 const TEAL = '#10B8A0';
 
+type ScanParams = {
+  amount: string;
+  category: string;
+  date: string;
+  note: string;
+  low: string;
+};
+
+function devLog(message: string, ...details: unknown[]) {
+  if (__DEV__) {
+    console.log(`[scan] ${message}`, ...details);
+  }
+}
+
+/** Which native modules the running build actually registered. */
+function nativeModuleNames(): string[] {
+  try {
+    const expo = (globalThis as { expo?: { modules?: Record<string, unknown> } }).expo;
+    return expo && expo.modules ? Object.keys(expo.modules) : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function AddScreen() {
-  const { addExpense, categories, addCategory } = useExpenses();
+  const { addExpense, categories, addCategory, createSharedExpense } = useExpenses();
   const router = useRouter();
   const params = useLocalSearchParams();
   const [resetKey, setResetKey] = useState(0);
   const [scanning, setScanning] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const recovered = useRef(false);
 
   // The scan flow hands its result over as ?amount=&category=&date=&note=&low=.
   const prefill = useMemo(
@@ -45,35 +72,56 @@ export default function AddScreen() {
         createdAt: now,
         updatedAt: now,
       };
-      await addExpense(expense);
+
+      if (v.splitConfig) {
+        if (v.splitConfig.method === 'equal') {
+          await createSharedExpense({
+            expense,
+            splitMethod: 'equal',
+            participantPersonIds: v.splitConfig.participantPersonIds,
+          });
+        } else {
+          await createSharedExpense({
+            expense,
+            splitMethod: 'custom',
+            customAllocations: v.splitConfig.allocations,
+          });
+        }
+      } else {
+        await addExpense(expense);
+      }
+
       // Clear the scan prefill and reset the form to blank state for the next entry.
       router.setParams({ amount: '', category: '', date: '', note: '', low: '' });
       setResetKey((k) => k + 1);
     },
-    [addExpense, router],
+    [addExpense, createSharedExpense, router],
   );
 
-  const scanImage = useCallback(
-    async (uri: string) => {
+  const readBill = useCallback(
+    async (uri: string): Promise<ScanParams | undefined> => {
       setScanning(true);
       try {
         // Loaded lazily: the OCR module has no web implementation, and the web
         // bundle must not pull it in at import time.
+        devLog('native modules', nativeModuleNames().join(','));
         const ocr = await import('expo-text-extractor');
         if (!ocr.isSupported) {
           Alert.alert(
             'Scanning not available',
             'This device cannot read text from photos. You can still add the expense by hand.',
           );
-          return;
+          return undefined;
         }
+        devLog('reading image', uri);
         const lines = await ocr.extractTextFromImage(uri);
+        devLog('ocr returned lines', lines.length);
         if (lines.join('').trim().length === 0) {
           Alert.alert(
             'Nothing to read',
             'We could not read any text from that photo. Try again with more light and the whole bill in frame.',
           );
-          return;
+          return undefined;
         }
         const parsed = parseReceipt(lines, { categories });
         if (parsed.amount === undefined) {
@@ -81,82 +129,142 @@ export default function AddScreen() {
             'Amount not found',
             "We couldn't find a total on that bill. Type the amount in and you're set.",
           );
-          return;
+          return undefined;
         }
         const low: string[] = [];
         if (parsed.confidence.amount !== 'high') low.push('amount');
         if (parsed.confidence.date !== 'high') low.push('date');
-        router.setParams({
+        return {
           amount: String(parsed.amount),
           category: parsed.category ?? '',
           date: parsed.date ?? '',
           note: parsed.merchant ?? '',
           low: low.join(','),
-        });
-        setResetKey((k) => k + 1);
-      } catch {
+        };
+      } catch (error) {
+        // Keep the real reason in the Metro log: a failed native call otherwise
+        // only surfaces as the generic alert below.
+        devLog('reading the bill failed', error);
         Alert.alert(
           'Could not read that bill',
           'Something went wrong while reading the photo. Please try again or add the expense by hand.',
         );
+        return undefined;
       } finally {
         setScanning(false);
       }
     },
-    [categories, router],
+    [categories],
   );
 
-  const pickImage = useCallback(
-    async (source: 'camera' | 'library') => {
-      if (Platform.OS === 'web') {
+  const applyScan = useCallback(
+    (params: ScanParams) => {
+      router.setParams(params);
+      setResetKey((k) => k + 1);
+    },
+    [router],
+  );
+
+  const scanUri = useCallback(
+    async (uri: string) => {
+      const params = await readBill(uri);
+      if (params) applyScan(params);
+    },
+    [readBill, applyScan],
+  );
+
+  // The photo is taken by the in-app camera (components/BillCamera.tsx): going
+  // through the system camera app restarts the app on Android instead of
+  // handing the picture back.
+  const handleCaptured = useCallback(
+    (uri: string) => {
+      setCameraOpen(false);
+      void scanUri(uri);
+    },
+    [scanUri],
+  );
+
+  const pickFromGallery = useCallback(async () => {
+    if (Platform.OS === 'web') {
+      Alert.alert(
+        'Use the mobile app',
+        'Bill scanning runs on-device and is available in the Android and iOS build.',
+      );
+      return;
+    }
+    try {
+      devLog('requesting library permission');
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      devLog(`library permission granted: ${permission.granted}`);
+      if (!permission.granted) {
         Alert.alert(
-          'Use the mobile app',
-          'Bill scanning runs on-device and is available in the Android and iOS build.',
+          'Photo access needed',
+          'Allow photo access to pick a bill, or type the amount yourself.',
         );
         return;
       }
+      devLog('launching library picker');
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.7,
+      });
+      devLog('library picker returned', result.canceled ? 'canceled' : 'image');
+      const asset = result.canceled ? undefined : result.assets?.[0];
+      if (!asset) return;
+      await scanUri(asset.uri);
+    } catch (error) {
+      devLog('opening the gallery failed', error);
+      Alert.alert('Could not open the bill', 'The photo could not be opened. Please try again.');
+    }
+  }, [scanUri]);
+
+  // Android can destroy the app while the camera or gallery sits in front of
+  // it (low memory, or "Don't keep activities" in developer options). When that
+  // happens the app comes back on the home screen instead of the photo, so
+  // claim any photo the picker still holds as a pending result.
+  useEffect(() => {
+    if (Platform.OS !== 'android' || recovered.current) return;
+    recovered.current = true;
+    let active = true;
+    const recoverPending = async () => {
       try {
-        const permission =
-          source === 'camera'
-            ? await ImagePicker.requestCameraPermissionsAsync()
-            : await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (!permission.granted) {
-          Alert.alert(
-            source === 'camera' ? 'Camera access needed' : 'Photo access needed',
-            source === 'camera'
-              ? 'Allow camera access to photograph a bill, or type the amount yourself.'
-              : 'Allow photo access to pick a bill, or type the amount yourself.',
-          );
-          return;
-        }
-        const result =
-          source === 'camera'
-            ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.7 })
-            : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
-        const asset = result.canceled ? undefined : result.assets?.[0];
+        const pending = await ImagePicker.getPendingResultAsync();
+        if (!active || !pending || 'code' in pending) return;
+        const asset = pending.canceled ? undefined : pending.assets?.[0];
         if (!asset) return;
-        await scanImage(asset.uri);
-      } catch {
-        Alert.alert('Could not open the bill', 'The photo could not be opened. Please try again.');
+        devLog('recovering the photo from the interrupted picker');
+        const params = await readBill(asset.uri);
+        if (!active || !params) return;
+        applyScan(params);
+      } catch (error) {
+        devLog('pending result failed', error);
       }
-    },
-    [scanImage],
-  );
+    };
+    void recoverPending();
+    return () => {
+      active = false;
+    };
+  }, [readBill, applyScan]);
 
   const offerSources = useCallback(() => {
     Alert.alert(
       'Scan bill',
       'Photograph the bill or pick one from your gallery. It is read on this device and never saved or uploaded.',
       [
-        { text: 'Camera', onPress: () => void pickImage('camera') },
-        { text: 'Gallery', onPress: () => void pickImage('library') },
+        { text: 'Camera', onPress: () => setCameraOpen(true) },
+        { text: 'Gallery', onPress: () => void pickFromGallery() },
         { text: 'Cancel', style: 'cancel' },
       ],
     );
-  }, [pickImage]);
+  }, [pickFromGallery]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#F2F4F7', padding: 16 }}>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: '#F2F4F7' }}
+      contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+    >
       <Pressable
         onPress={offerSources}
         disabled={scanning}
@@ -200,6 +308,11 @@ export default function AddScreen() {
         submitLabel="Save Expense"
         onAddCategory={addCategory}
       />
-    </View>
+      <BillCamera
+        visible={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        onCapture={handleCaptured}
+      />
+    </ScrollView>
   );
 }

@@ -6,6 +6,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { useExpenses } from '../../context/ExpensesContext';
 import { getMonthlyTotal, groupByCategory } from '../../lib/expenses';
 import { buildBackup, validateBackup } from '../../lib/backup';
+import { loadPeople } from '../../lib/people';
 import { formatINR } from '../../lib/currency';
 import { MonthPicker } from '../../components/MonthPicker';
 import { toMonthKey } from '../../lib/month';
@@ -49,7 +50,7 @@ const subtitleStyle = {
 };
 
 export default function StatsScreen() {
-  const { expenses, loans, categories, importAll } = useExpenses();
+  const { expenses, loans, categories, financialState, importAll } = useExpenses();
   const [month, setMonth] = useState(() => toMonthKey(new Date()));
 
   const list = useMemo(() => expenses.filter((e) => e.date.startsWith(month)), [expenses, month]);
@@ -69,7 +70,11 @@ export default function StatsScreen() {
 
   const handleExport = async () => {
     try {
-      const backup = buildBackup(expenses, loans, categories);
+      const people = await loadPeople();
+      const backup = buildBackup(expenses, loans, categories, {
+        people,
+        financialState,
+      });
       const json = JSON.stringify(backup, null, 2);
       const dir = FileSystem.cacheDirectory ?? FileSystem.documentDirectory;
       if (!dir) {
@@ -105,7 +110,7 @@ export default function StatsScreen() {
       const data = validateBackup(parsed);
       Alert.alert(
         'Import backup?',
-        `Replace with ${data.expenses.length} expenses, ${data.loans.length} loans and ${data.categories.length} categories?`,
+        `Replace with ${data.expenses.length} expenses, ${data.loans.length} loans, ${data.people.length} contacts and ${data.categories.length} categories?`,
         [
           { text: 'Cancel', style: 'cancel' },
           {
@@ -113,8 +118,8 @@ export default function StatsScreen() {
             style: 'destructive',
             onPress: async () => {
               try {
-                await importAll(data.expenses, data.loans, data.categories);
-                Alert.alert('Imported', 'Backup restored');
+                await importAll(data);
+                Alert.alert('Imported', 'Backup restored successfully');
               } catch (err) {
                 Alert.alert('Import failed', err instanceof Error ? err.message : 'Unknown error');
               }

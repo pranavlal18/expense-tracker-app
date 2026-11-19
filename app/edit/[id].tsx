@@ -2,15 +2,47 @@ import { Alert, Pressable, ScrollView, Text } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useExpenses } from '../../context/ExpensesContext';
 import { ExpenseForm } from '../../components/ExpenseForm';
-import type { ExpenseFormValue } from '../../components/ExpenseForm';
+import type { ExpenseFormValue, SplitConfig } from '../../components/ExpenseForm';
 import { EmptyState } from '../../components/EmptyState';
+import { voidSharedExpenseSplit } from '../../lib/sharedExpenseService';
+import type { Expense } from '../../types/expense';
 
 export default function EditExpenseScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { expenses, categories, updateExpense, removeExpense, addCategory, loaded } = useExpenses();
+  const {
+    expenses,
+    categories,
+    updateExpense,
+    removeExpense,
+    addCategory,
+    loaded,
+    financialState,
+    createSharedExpense,
+    updateSharedExpense,
+    deleteSharedExpense,
+  } = useExpenses();
   const router = useRouter();
 
   const expense = typeof id === 'string' ? expenses.find((e) => e.id === id) : undefined;
+  const existingSE = expense ? financialState.sharedExpenses[expense.id] : undefined;
+
+  const initialSplitConfig: SplitConfig | undefined =
+    existingSE && existingSE.status === 'active'
+      ? existingSE.method === 'equal'
+        ? {
+            method: 'equal',
+            participantPersonIds: existingSE.participants
+              .filter((p) => p.type === 'person')
+              .map((p) => p.participantId),
+          }
+        : {
+            method: 'custom',
+            allocations: existingSE.participants.map((p) => ({
+              participantId: p.participantId,
+              shareMinor: p.shareMinor,
+            })),
+          }
+      : undefined;
 
   if (!loaded) {
     return (
@@ -31,13 +63,41 @@ export default function EditExpenseScreen() {
   }
 
   const handleSave = async (v: ExpenseFormValue) => {
-    await updateExpense({
+    const updatedExpense: Expense = {
       ...expense,
       amount: v.amount,
       category: v.category,
       date: v.date,
       note: v.note ? v.note : undefined,
-    });
+    };
+
+    if (v.splitConfig) {
+      if (existingSE && existingSE.status === 'active') {
+        await updateSharedExpense({
+          expense: updatedExpense,
+          splitMethod: v.splitConfig.method,
+          participantPersonIds:
+            v.splitConfig.method === 'equal' ? v.splitConfig.participantPersonIds : undefined,
+          customAllocations:
+            v.splitConfig.method === 'custom' ? v.splitConfig.allocations : undefined,
+          expectedRevision: existingSE.revision,
+        });
+      } else {
+        await createSharedExpense({
+          expense: updatedExpense,
+          splitMethod: v.splitConfig.method,
+          participantPersonIds:
+            v.splitConfig.method === 'equal' ? v.splitConfig.participantPersonIds : undefined,
+          customAllocations:
+            v.splitConfig.method === 'custom' ? v.splitConfig.allocations : undefined,
+        });
+      }
+    } else {
+      if (existingSE && existingSE.status === 'active') {
+        await voidSharedExpenseSplit(expense.id);
+      }
+      await updateExpense(updatedExpense);
+    }
     router.back();
   };
 
@@ -48,7 +108,11 @@ export default function EditExpenseScreen() {
         text: 'Delete',
         style: 'destructive',
         onPress: async () => {
-          await removeExpense(expense.id);
+          if (existingSE && existingSE.status === 'active') {
+            await deleteSharedExpense({ expenseId: expense.id });
+          } else {
+            await removeExpense(expense.id);
+          }
           router.back();
         },
       },
@@ -62,6 +126,7 @@ export default function EditExpenseScreen() {
         <ExpenseForm
           key={expense.id}
           initial={expense}
+          initialSplitConfig={initialSplitConfig}
           categories={categories}
           onSubmit={handleSave}
           submitLabel="Save Changes"

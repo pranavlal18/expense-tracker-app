@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { useExpenses } from '../../context/ExpensesContext';
 import { formatINR } from '../../lib/currency';
 import { toNoonISO, toTodayLocalKey } from '../../lib/month';
 import { splitLoans, validateLoanInput } from '../../lib/loans';
+import { rupees } from '../../lib/expenses';
 import type { Loan, LoanType } from '../../types/expense';
 
 function toDayInput(): string {
@@ -52,7 +55,32 @@ function LoanCard({ loan, onSettle }: { loan: Loan; onSettle?: (loan: Loan) => v
 }
 
 export default function LoansScreen() {
-  const { loans, addLoan, settleLoan } = useExpenses();
+  const { loans, addLoan, settleLoan, financialState } = useExpenses();
+
+  const { totalReceivableMinor, totalPayableMinor, overallNetMinor } = useMemo(() => {
+    const counterpartyTotals = new Map<string, number>();
+    for (const entry of financialState.ledgerEntries) {
+      const key =
+        entry.counterparty.type === 'person'
+          ? `person:${entry.counterparty.personId}`
+          : `legacy:${entry.counterparty.counterpartyId}`;
+      const cur = counterpartyTotals.get(key) || 0;
+      counterpartyTotals.set(key, cur + entry.signedDeltaMinor);
+    }
+
+    let rec = 0;
+    let pay = 0;
+    for (const bal of counterpartyTotals.values()) {
+      if (bal > 0) rec += bal;
+      else if (bal < 0) pay += Math.abs(bal);
+    }
+    return {
+      totalReceivableMinor: rec,
+      totalPayableMinor: pay,
+      overallNetMinor: rec - pay,
+    };
+  }, [financialState.ledgerEntries]);
+
   const { toPay, toGet, settled } = useMemo(() => {
     const s = splitLoans(loans);
     const byGivenDesc = (a: Loan, b: Loan) => b.dateGiven.localeCompare(a.dateGiven);
@@ -109,6 +137,75 @@ export default function LoansScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: '#F2F4F7' }}>
       <View style={{ padding: 16 }}>
+        {/* Unified Ledger Balance Overview */}
+        <View
+          style={{
+            backgroundColor: '#fff',
+            borderRadius: 16,
+            padding: 16,
+            marginBottom: 16,
+            borderWidth: 1,
+            borderColor: '#E5E7EB',
+          }}
+        >
+          <Text style={{ fontSize: 13, fontWeight: '700', color: '#6B7280', textTransform: 'uppercase', marginBottom: 8 }}>
+            Unified Ledger Net Position
+          </Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <Text style={{ fontSize: 14, color: '#374151', fontWeight: '600' }}>Overall Net Balance:</Text>
+            <Text
+              style={{
+                fontSize: 18,
+                fontWeight: '700',
+                color: overallNetMinor > 0 ? '#10B8A0' : overallNetMinor < 0 ? '#EF4444' : '#6B7280',
+              }}
+            >
+              {overallNetMinor > 0
+                ? `+${formatINR(rupees(overallNetMinor))} (Owed to you)`
+                : overallNetMinor < 0
+                ? `-${formatINR(rupees(Math.abs(overallNetMinor)))} (You owe)`
+                : '₹0 (Settled)'}
+            </Text>
+          </View>
+          <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: '#F3F4F6', paddingTop: 10 }}>
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              <Text style={{ fontSize: 11, color: '#6B7280', marginBottom: 2 }}>Total to Get</Text>
+              <Text style={{ fontSize: 14, fontWeight: '700', color: '#10B8A0' }}>
+                {formatINR(rupees(totalReceivableMinor))}
+              </Text>
+            </View>
+            <View style={{ width: 1, backgroundColor: '#E5E7EB' }} />
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              <Text style={{ fontSize: 11, color: '#6B7280', marginBottom: 2 }}>Total to Pay</Text>
+              <Text style={{ fontSize: 14, fontWeight: '700', color: '#EF4444' }}>
+                {formatINR(rupees(totalPayableMinor))}
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        <Pressable
+          onPress={() => router.push('/people' as any)}
+          style={{
+            backgroundColor: '#10B8A0',
+            borderRadius: 12,
+            padding: 14,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 16,
+          }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Ionicons name="people" size={24} color="#fff" />
+            <View>
+              <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>People Directory</Text>
+              <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 12 }}>Manage contacts & balances</Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color="#fff" />
+        </Pressable>
+
         <View style={{ backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' }}>
           <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
             <Text style={{ fontSize: 15, fontWeight: '700' }}>Add loan</Text>

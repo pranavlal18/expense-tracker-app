@@ -54,6 +54,22 @@ function RootLayoutNav() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="edit/[id]" options={{ title: 'Edit Expense' }} />
           <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+          <Stack.Screen
+            name="people/index"
+            options={{
+              title: 'People',
+              headerStyle: { backgroundColor: '#10B8A0' },
+              headerTintColor: '#fff',
+            }}
+          />
+          <Stack.Screen
+            name="people/[id]"
+            options={{
+              title: 'Person Details',
+              headerStyle: { backgroundColor: '#10B8A0' },
+              headerTintColor: '#fff',
+            }}
+          />
         </Stack>
       </ExpensesProvider>
     </ThemeProvider>

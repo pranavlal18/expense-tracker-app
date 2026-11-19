@@ -1,33 +1,49 @@
-import { useState } from 'react';
-import { View, Text, TextInput, Pressable } from 'react-native';
-import type { Expense } from '../types/expense';
+import { useEffect, useMemo, useState } from 'react';
+import { View, Text, TextInput, Pressable, Switch, ScrollView } from 'react-native';
+import type { Expense, Person } from '../types/expense';
 import { dayInputFromISO } from '../lib/month';
 import { validateExpenseInput } from '../lib/expenseValidation';
 import type { ExpenseFormInput } from '../lib/expenseValidation';
+import { loadPeople } from '../lib/people';
+import { minorUnits } from '../lib/expenses';
+import { buildEqualSplitParticipants } from '../lib/ledger';
 
 export { validateExpenseInput };
 export type { ExpenseFormInput };
+
+export type SplitConfig =
+  | { method: 'equal'; participantPersonIds: string[] }
+  | { method: 'custom'; allocations: { participantId: string | 'self'; shareMinor: number }[] };
 
 export type ExpenseFormValue = {
   amount: number;
   category: string;
   date: string;
   note: string;
+  splitConfig?: SplitConfig;
 };
 
 export type ExpenseFormHighlight = 'amount' | 'date';
 
 export type ExpenseFormProps = {
   initial?: Partial<Expense>;
+  initialSplitConfig?: SplitConfig;
   categories: string[];
   onSubmit(v: ExpenseFormValue): void;
   submitLabel: string;
   onAddCategory?: (name: string) => Promise<boolean>;
-  /** Fields filled from a low-confidence scan; rendered with a check-me hint. */
   highlight?: ExpenseFormHighlight[];
 };
 
-export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddCategory, highlight }: ExpenseFormProps) {
+export function ExpenseForm({
+  initial,
+  initialSplitConfig,
+  categories,
+  onSubmit,
+  submitLabel,
+  onAddCategory,
+  highlight,
+}: ExpenseFormProps) {
   const [amount, setAmount] = useState(initial?.amount != null ? String(initial.amount) : '');
   const [category, setCategory] = useState(initial?.category ?? '');
   const [date, setDate] = useState(() => dayInputFromISO(initial?.date));
@@ -36,6 +52,42 @@ export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddC
   const [showNewCat, setShowNewCat] = useState(false);
   const [newCat, setNewCat] = useState('');
   const [newCatError, setNewCatError] = useState('');
+
+  // Split state
+  const [isSplit, setIsSplit] = useState(Boolean(initialSplitConfig));
+  const [splitMethod, setSplitMethod] = useState<'equal' | 'custom'>(
+    initialSplitConfig?.method || 'equal'
+  );
+  const [selectedPersonIds, setSelectedPersonIds] = useState<string[]>(() => {
+    if (!initialSplitConfig) return [];
+    if (initialSplitConfig.method === 'equal') {
+      return initialSplitConfig.participantPersonIds;
+    }
+    return initialSplitConfig.allocations
+      .filter((a) => a.participantId !== 'self')
+      .map((a) => a.participantId);
+  });
+
+  const [customShares, setCustomShares] = useState<Record<string, string>>(() => {
+    if (initialSplitConfig && initialSplitConfig.method === 'custom') {
+      const init: Record<string, string> = {};
+      for (const a of initialSplitConfig.allocations) {
+        init[a.participantId] = (a.shareMinor / 100).toString();
+      }
+      return init;
+    }
+    return {};
+  });
+
+  const [people, setPeople] = useState<Person[]>([]);
+
+  useEffect(() => {
+    loadPeople()
+      .then((res) => {
+        setPeople(res.filter((p) => !p.isArchived));
+      })
+      .catch(() => {});
+  }, []);
 
   const handleAddCategory = async () => {
     if (!onAddCategory) return;
@@ -50,25 +102,145 @@ export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddC
     }
   };
 
+  const parsedAmount = Number(amount);
+  const totalMinor = Number.isFinite(parsedAmount) && parsedAmount > 0 ? minorUnits(parsedAmount) : 0;
+
+  // Equal split live calculation
+  const equalSplitDetails = useMemo(() => {
+    if (totalMinor <= 0 || selectedPersonIds.length === 0) return null;
+    try {
+      const parts = buildEqualSplitParticipants(totalMinor, selectedPersonIds, 'self');
+      const selfPart = parts.find((p) => p.type === 'self');
+      const peerPart = parts.find((p) => p.type === 'person');
+      const totalCount = selectedPersonIds.length + 1;
+      const baseShare = Math.floor(totalMinor / totalCount);
+      const remainder = totalMinor % totalCount;
+      return {
+        peerShareRupees: ((peerPart?.shareMinor ?? baseShare) / 100).toFixed(2),
+        selfShareRupees: ((selfPart?.shareMinor ?? baseShare + remainder) / 100).toFixed(2),
+        remainderPaise: remainder,
+      };
+    } catch {
+      return null;
+    }
+  }, [totalMinor, selectedPersonIds]);
+
+  // Custom split live calculation
+  const customAllocatedMinor = useMemo(() => {
+    let sum = 0;
+    const selfVal = parseFloat(customShares['self'] || '0');
+    if (!isNaN(selfVal) && selfVal > 0) {
+      sum += Math.round(selfVal * 100);
+    }
+    for (const pId of selectedPersonIds) {
+      const val = parseFloat(customShares[pId] || '0');
+      if (!isNaN(val) && val > 0) {
+        sum += Math.round(val * 100);
+      }
+    }
+    return sum;
+  }, [customShares, selectedPersonIds]);
+
+  const customRemainingMinor = totalMinor - customAllocatedMinor;
+
+  const togglePersonSelection = (personId: string) => {
+    setSelectedPersonIds((prev) =>
+      prev.includes(personId) ? prev.filter((id) => id !== personId) : [...prev, personId]
+    );
+  };
+
   const handleSubmit = () => {
     const parsed = Number(amount);
     const isoDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T12:00:00.000Z` : date;
     const errs = validateExpenseInput({ amount: parsed, category, date: isoDate, note });
+
+    if (isSplit) {
+      if (selectedPersonIds.length === 0) {
+        errs.push('Select at least one person to split this expense with.');
+      }
+
+      if (splitMethod === 'custom') {
+        if (customRemainingMinor !== 0) {
+          errs.push(
+            `Custom allocations sum (₹${(customAllocatedMinor / 100).toFixed(2)}) must equal total bill (₹${(totalMinor / 100).toFixed(2)}). Difference: ₹${(Math.abs(customRemainingMinor) / 100).toFixed(2)}`
+          );
+        }
+
+        // Validate each participant share is non-negative
+        const selfShareNum = parseFloat(customShares['self'] || '0');
+        if (isNaN(selfShareNum) || selfShareNum < 0) {
+          errs.push('Your share must be a valid non-negative number.');
+        }
+
+        for (const pId of selectedPersonIds) {
+          const val = parseFloat(customShares[pId] || '0');
+          if (isNaN(val) || val < 0) {
+            const p = people.find((x) => x.id === pId);
+            errs.push(`Share for ${p?.name || 'participant'} must be a valid non-negative number.`);
+          }
+        }
+      }
+    }
+
     setErrors(errs);
     if (errs.length === 0) {
-      onSubmit({ amount: parsed, category: category.trim(), date: isoDate, note });
+      let splitConfig: SplitConfig | undefined = undefined;
+      if (isSplit) {
+        if (splitMethod === 'equal') {
+          splitConfig = {
+            method: 'equal',
+            participantPersonIds: selectedPersonIds,
+          };
+        } else {
+          const allocations: { participantId: string | 'self'; shareMinor: number }[] = [
+            {
+              participantId: 'self',
+              shareMinor: Math.round(parseFloat(customShares['self'] || '0') * 100),
+            },
+            ...selectedPersonIds.map((pId) => ({
+              participantId: pId,
+              shareMinor: Math.round(parseFloat(customShares[pId] || '0') * 100),
+            })),
+          ];
+          splitConfig = {
+            method: 'custom',
+            allocations,
+          };
+        }
+      }
+
+      onSubmit({
+        amount: parsed,
+        category: category.trim(),
+        date: isoDate,
+        note,
+        splitConfig,
+      });
     }
   };
 
   const lowHint = (field: ExpenseFormHighlight) =>
     highlight?.includes(field) ? (
-      <Text style={{ color: '#B45309', fontSize: 12, marginTop: 6 }}>Low confidence — please double-check</Text>
+      <Text style={{ color: '#B45309', fontSize: 12, marginTop: 6 }}>
+        Low confidence — please double-check
+      </Text>
     ) : null;
 
   return (
-    <View style={{ backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' }}>
+    <View
+      style={{
+        backgroundColor: '#fff',
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: '#E5E7EB',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Amount Input */}
       <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
-        <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Amount (₹)</Text>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
+          Amount (₹)
+        </Text>
         <TextInput
           value={amount}
           onChangeText={setAmount}
@@ -79,8 +251,12 @@ export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddC
         />
         {lowHint('amount')}
       </View>
+
+      {/* Category Picker */}
       <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
-        <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Category</Text>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
+          Category
+        </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {categories.map((c) => {
             const selected = c === category;
@@ -97,7 +273,15 @@ export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddC
                   backgroundColor: selected ? '#10B8A0' : '#fff',
                 }}
               >
-                <Text style={{ color: selected ? '#fff' : '#111827', fontSize: 13, fontWeight: '600' }}>{c}</Text>
+                <Text
+                  style={{
+                    color: selected ? '#fff' : '#111827',
+                    fontSize: 13,
+                    fontWeight: '600',
+                  }}
+                >
+                  {c}
+                </Text>
               </Pressable>
             );
           })}
@@ -105,7 +289,14 @@ export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddC
             <Pressable
               onPress={() => setShowNewCat(true)}
               testID="new-category-toggle"
-              style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: '#9CA3AF' }}
+              style={{
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                borderRadius: 16,
+                borderWidth: 1,
+                borderStyle: 'dashed',
+                borderColor: '#9CA3AF',
+              }}
             >
               <Text style={{ color: '#374151', fontSize: 13, fontWeight: '600' }}>+ New</Text>
             </Pressable>
@@ -115,25 +306,46 @@ export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddC
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
             <TextInput
               value={newCat}
-              onChangeText={(t) => { setNewCat(t); setNewCatError(''); }}
+              onChangeText={(t) => {
+                setNewCat(t);
+                setNewCatError('');
+              }}
               placeholder="Category name"
               maxLength={30}
               testID="new-category-input"
-              style={{ flex: 1, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
+              style={{
+                flex: 1,
+                borderWidth: 1,
+                borderColor: '#E5E7EB',
+                borderRadius: 8,
+                padding: 10,
+                fontSize: 16,
+              }}
             />
             <Pressable
               onPress={handleAddCategory}
               testID="new-category-add"
-              style={{ backgroundColor: '#10B8A0', borderRadius: 8, paddingHorizontal: 14, justifyContent: 'center' }}
+              style={{
+                backgroundColor: '#10B8A0',
+                borderRadius: 8,
+                paddingHorizontal: 14,
+                justifyContent: 'center',
+              }}
             >
               <Text style={{ color: '#fff', fontWeight: '700' }}>Add</Text>
             </Pressable>
           </View>
         )}
-        {newCatError ? <Text style={{ color: '#DC2626', fontSize: 13, marginTop: 6 }}>{newCatError}</Text> : null}
+        {newCatError ? (
+          <Text style={{ color: '#DC2626', fontSize: 13, marginTop: 6 }}>{newCatError}</Text>
+        ) : null}
       </View>
+
+      {/* Date Input */}
       <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
-        <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Date (yyyy-MM-dd)</Text>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
+          Date (yyyy-MM-dd)
+        </Text>
         <TextInput
           value={date}
           onChangeText={setDate}
@@ -143,8 +355,12 @@ export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddC
         />
         {lowHint('date')}
       </View>
+
+      {/* Note Input */}
       <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
-        <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Note (optional, max 140)</Text>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
+          Note (optional, max 140)
+        </Text>
         <TextInput
           value={note}
           onChangeText={setNote}
@@ -152,9 +368,284 @@ export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddC
           multiline
           maxLength={140}
           testID="note-input"
-          style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16, minHeight: 48 }}
+          style={{
+            borderWidth: 1,
+            borderColor: '#E5E7EB',
+            borderRadius: 8,
+            padding: 10,
+            fontSize: 16,
+            minHeight: 48,
+          }}
         />
       </View>
+
+      {/* Split Expense Section */}
+      <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <View>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: '#111827' }}>Split with others</Text>
+            <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 2 }}>
+              Paid by You (100% upfront). Track receivables.
+            </Text>
+          </View>
+          <Switch
+            value={isSplit}
+            onValueChange={setIsSplit}
+            testID="split-toggle"
+            trackColor={{ false: '#D1D5DB', true: '#10B8A0' }}
+          />
+        </View>
+
+        {isSplit && (
+          <View style={{ marginTop: 16 }}>
+            {/* Split Method Selector */}
+            <View
+              style={{
+                flexDirection: 'row',
+                backgroundColor: '#E5E7EB',
+                borderRadius: 8,
+                padding: 3,
+                marginBottom: 16,
+              }}
+            >
+              <Pressable
+                onPress={() => setSplitMethod('equal')}
+                testID="split-method-equal"
+                style={{
+                  flex: 1,
+                  paddingVertical: 8,
+                  alignItems: 'center',
+                  backgroundColor: splitMethod === 'equal' ? '#fff' : 'transparent',
+                  borderRadius: 6,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 13,
+                    fontWeight: splitMethod === 'equal' ? '700' : '500',
+                    color: splitMethod === 'equal' ? '#111827' : '#6B7280',
+                  }}
+                >
+                  Equal Split
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setSplitMethod('custom')}
+                testID="split-method-custom"
+                style={{
+                  flex: 1,
+                  paddingVertical: 8,
+                  alignItems: 'center',
+                  backgroundColor: splitMethod === 'custom' ? '#fff' : 'transparent',
+                  borderRadius: 6,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 13,
+                    fontWeight: splitMethod === 'custom' ? '700' : '500',
+                    color: splitMethod === 'custom' ? '#111827' : '#6B7280',
+                  }}
+                >
+                  Custom Split
+                </Text>
+              </Pressable>
+            </View>
+
+            {/* People Picker */}
+            <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 8 }}>
+              Select Participants ({selectedPersonIds.length} selected)
+            </Text>
+            {people.length === 0 ? (
+              <Text style={{ fontSize: 13, color: '#6B7280', fontStyle: 'italic', marginBottom: 8 }}>
+                No active people found in registry. Add people in the People tab to select them here.
+              </Text>
+            ) : (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  {people.map((p) => {
+                    const isSelected = selectedPersonIds.includes(p.id);
+                    return (
+                      <Pressable
+                        key={p.id}
+                        onPress={() => togglePersonSelection(p.id)}
+                        testID={`person-chip-${p.id}`}
+                        style={{
+                          paddingHorizontal: 12,
+                          paddingVertical: 8,
+                          borderRadius: 20,
+                          borderWidth: 1,
+                          borderColor: isSelected ? '#10B8A0' : '#D1D5DB',
+                          backgroundColor: isSelected ? '#E6F4F1' : '#fff',
+                        }}
+                      >
+                        <Text
+                          style={{
+                            fontSize: 13,
+                            fontWeight: isSelected ? '700' : '500',
+                            color: isSelected ? '#0D9488' : '#374151',
+                          }}
+                        >
+                          {isSelected ? '✓ ' : '+ '}
+                          {p.name}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </ScrollView>
+            )}
+
+            {/* Equal Split Summary */}
+            {splitMethod === 'equal' && equalSplitDetails && (
+              <View
+                testID="equal-split-summary"
+                style={{
+                  backgroundColor: '#fff',
+                  padding: 12,
+                  borderRadius: 8,
+                  borderWidth: 1,
+                  borderColor: '#E5E7EB',
+                }}
+              >
+                <Text style={{ fontSize: 13, color: '#374151', marginBottom: 4 }}>
+                  <Text style={{ fontWeight: '700' }}>Each peer owes:</Text> ₹{equalSplitDetails.peerShareRupees}
+                </Text>
+                <Text style={{ fontSize: 13, color: '#374151' }}>
+                  <Text style={{ fontWeight: '700' }}>Your share (Payer):</Text> ₹{equalSplitDetails.selfShareRupees}
+                  {equalSplitDetails.remainderPaise > 0 && (
+                    <Text style={{ fontSize: 11, color: '#6B7280' }}>
+                      {' '}
+                      (includes +₹{(equalSplitDetails.remainderPaise / 100).toFixed(2)} payer remainder)
+                    </Text>
+                  )}
+                </Text>
+              </View>
+            )}
+
+            {/* Custom Split Inputs */}
+            {splitMethod === 'custom' && (
+              <View testID="custom-split-section" style={{ gap: 8 }}>
+                {/* You (User) Share */}
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    backgroundColor: '#fff',
+                    padding: 10,
+                    borderRadius: 8,
+                    borderWidth: 1,
+                    borderColor: '#E5E7EB',
+                  }}
+                >
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#111827' }}>You (Your Share)</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Text style={{ fontSize: 14, color: '#6B7280', marginRight: 4 }}>₹</Text>
+                    <TextInput
+                      value={customShares['self'] || ''}
+                      onChangeText={(val) => setCustomShares((prev) => ({ ...prev, self: val }))}
+                      placeholder="0"
+                      keyboardType="numeric"
+                      testID="custom-share-self"
+                      style={{
+                        borderWidth: 1,
+                        borderColor: '#D1D5DB',
+                        borderRadius: 6,
+                        paddingHorizontal: 8,
+                        paddingVertical: 4,
+                        width: 90,
+                        textAlign: 'right',
+                        fontSize: 14,
+                      }}
+                    />
+                  </View>
+                </View>
+
+                {/* Peer Participants Shares */}
+                {selectedPersonIds.map((pId) => {
+                  const p = people.find((x) => x.id === pId);
+                  return (
+                    <View
+                      key={pId}
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        backgroundColor: '#fff',
+                        padding: 10,
+                        borderRadius: 8,
+                        borderWidth: 1,
+                        borderColor: '#E5E7EB',
+                      }}
+                    >
+                      <Text style={{ fontSize: 14, fontWeight: '500', color: '#374151' }}>
+                        {p?.name || 'Participant'}
+                      </Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text style={{ fontSize: 14, color: '#6B7280', marginRight: 4 }}>₹</Text>
+                        <TextInput
+                          value={customShares[pId] || ''}
+                          onChangeText={(val) => setCustomShares((prev) => ({ ...prev, [pId]: val }))}
+                          placeholder="0"
+                          keyboardType="numeric"
+                          testID={`custom-share-${pId}`}
+                          style={{
+                            borderWidth: 1,
+                            borderColor: '#D1D5DB',
+                            borderRadius: 6,
+                            paddingHorizontal: 8,
+                            paddingVertical: 4,
+                            width: 90,
+                            textAlign: 'right',
+                            fontSize: 14,
+                          }}
+                        />
+                      </View>
+                    </View>
+                  );
+                })}
+
+                {/* Custom Split Live Status */}
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    padding: 8,
+                    borderRadius: 6,
+                    backgroundColor: customRemainingMinor === 0 ? '#ECFDF5' : '#FEF2F2',
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: '700',
+                      color: customRemainingMinor === 0 ? '#065F46' : '#991B1B',
+                    }}
+                  >
+                    Allocated: ₹{(customAllocatedMinor / 100).toFixed(2)} / ₹{(totalMinor / 100).toFixed(2)}
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: '700',
+                      color: customRemainingMinor === 0 ? '#065F46' : '#991B1B',
+                    }}
+                  >
+                    {customRemainingMinor === 0
+                      ? '✓ Exact match'
+                      : customRemainingMinor > 0
+                      ? `₹${(customRemainingMinor / 100).toFixed(2)} remaining`
+                      : `Over by ₹${(Math.abs(customRemainingMinor) / 100).toFixed(2)}`}
+                  </Text>
+                </View>
+              </View>
+            )}
+          </View>
+        )}
+      </View>
+
+      {/* Errors display */}
       {errors.length > 0 && (
         <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
           {errors.map((e) => (
@@ -164,10 +655,18 @@ export function ExpenseForm({ initial, categories, onSubmit, submitLabel, onAddC
           ))}
         </View>
       )}
+
+      {/* Submit Button */}
       <View style={{ padding: 16 }}>
         <Pressable
           onPress={handleSubmit}
-          style={{ backgroundColor: '#10B8A0', borderRadius: 8, padding: 14, alignItems: 'center' }}
+          testID="expense-form-submit"
+          style={{
+            backgroundColor: '#10B8A0',
+            borderRadius: 8,
+            padding: 14,
+            alignItems: 'center',
+          }}
         >
           <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{submitLabel}</Text>
         </Pressable>

@@ -70,36 +70,48 @@ const PAYEE_PATTERNS: RegExp[] = [
 const MERCHANT_SKIP_RE =
   /(?:thank|welcome|visit\s*again|cash\s*memo|tax\s*invoice|original|duplicate|receipt|counter|table|server|successful|completed)/i;
 
-type CategoryRule = { category: string; words: string[] };
+type CategoryRule = {
+  category: string;
+  words: string[];
+  /** Optional weight per word (default 1 = unchanged behavior). */
+  wordWeights?: number[];
+};
 
 const CATEGORY_RULES: CategoryRule[] = [
   {
     category: 'Health',
     words: ['pharmacy', 'medical', 'hospital', 'clinic', 'chemist', 'apollo', 'medplus', 'netmeds', 'pharmeasy', 'diagnostic', 'pathology', 'dental', 'doctor', 'tablet', 'medicine', 'wellness'],
+    wordWeights: [1, 1, 1, 1, 1, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1],
   },
   {
     category: 'Transport',
     words: ['petrol', 'diesel', 'fuel', 'indian oil', 'hp petrol', 'bpcl', 'shell', 'uber', 'ola', 'rapido', 'cab', 'taxi', 'auto', 'metro', 'train', 'irctc', 'toll', 'fastag', 'parking', 'cng', 'petrol pump'],
+    wordWeights: [1, 2, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   },
   {
     category: 'Food',
     words: ['restaurant', 'cafe', 'coffee', 'swiggy', 'zomato', 'domino', 'pizza', 'burger', 'bakery', 'biryani', 'dhaba', 'food', 'kitchen', 'eatery', 'grill', 'ice cream', 'canteen', 'cafeteria', 'tea'],
+    wordWeights: [1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   },
   {
     category: 'Bills',
     words: ['electricity', 'recharge', 'broadband', 'internet', 'airtel', 'jio', 'vodafone', 'bsnl', 'postpaid', 'prepaid', 'dth', 'water bill', 'gas bill', 'insurance', 'bill payment', 'bharat billpay', 'utility'],
+    wordWeights: [1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1],
   },
   {
     category: 'Shopping',
     words: ['mall', 'store', 'mart', 'supermarket', 'bigbasket', 'dmart', 'amazon', 'flipkart', 'myntra', 'reliance fresh', 'retail', 'boutique', 'apparel', 'clothing', 'stationery', 'electronics'],
+    wordWeights: [1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   },
   {
     category: 'Entertainment',
-    words: ['cinema', 'pvr', 'inox', 'movie', 'bookmyshow', 'netflix', 'spotify'],
+    words: ['cinema', 'pvr', 'inox', 'movie', 'bookmyshow', 'netflix', 'spotify', 'theater', 'concert'],
+    wordWeights: [1, 1, 1, 1, 2, 1, 1, 2, 2],
   },
   {
     category: 'Loan Repayment',
     words: ['loan', 'emi', 'repayment', 'credit card payment'],
+    wordWeights: [1, 1, 1, 1],
   },
 ];
 
@@ -314,22 +326,86 @@ function pickMerchant(lines: string[]): string | undefined {
  * Map receipt text onto one of the user's categories using a keyword table.
  * Matches outside the user's list (including a missing "Other") return Other.
  */
+/** Maps a known merchant name to its category. */
+function mapMerchantToCategory(merchant: string): string | undefined {
+  const key = merchant.toLowerCase().trim();
+  return merchantNameToCategory[key];
+}
+
+/** Maps known merchant name patterns to category names (for detection boost). */
+const merchantNameToCategory: Record<string, string> = {
+  // Restaurant chains
+  'swiggy': 'Food',
+  'zomato': 'Food',
+  'dominos': 'Food',
+  'pizza hut': 'Food',
+  'kfc': 'Food',
+  'burger king': 'Food',
+  'mc donald': 'Food',
+  'starbucks': 'Food',
+  'costa coffee': 'Food',
+  'flat white': 'Food',
+  // Pharmacy/health chains
+  'medplus': 'Health',
+  'netmeds': 'Health',
+  'pharmeasy': 'Health',
+  'apollo': 'Health',
+  'chemist': 'Health',
+  // Fuel/petrol stations
+  'indian oil': 'Transport',
+  'hp petrol': 'Transport',
+  'bpcl': 'Transport',
+  'shell': 'Transport',
+  'cng': 'Transport',
+  'petrol pump': 'Transport',
+  // Retail/mall chains
+  'bigbasket': 'Shopping',
+  'dmart': 'Shopping',
+  'reliance fresh': 'Shopping',
+  // Entertainment chains
+  'bookmyshow': 'Entertainment',
+  'pvr': 'Entertainment',
+  'inox': 'Entertainment',
+};
+
 export function detectCategory(text: string, categories: string[] = DEFAULT_CATEGORIES): string {
   const haystack = text.toLowerCase();
+
+  // Step 1: Check merchant name mapping first (strongest signal)
+  const merchantCategory = mapMerchantToCategory(text);
+  if (merchantCategory) {
+    const match = categories.find((category) => category.toLowerCase() === merchantCategory.toLowerCase());
+    return match ?? 'Other';
+  }
+
+  // Step 2: Weighted keyword matching across all rules
   let bestCategory: string | undefined;
-  let bestHits = 0;
+  let bestScore = 0; // weighted sum of word hits
 
   for (const rule of CATEGORY_RULES) {
-    let hits = 0;
-    for (const word of rule.words) {
-      if (hasWord(haystack, word)) hits += 1;
+    const weights = rule.wordWeights || new Array(rule.words.length).fill(1);
+    let weightedHits = 0;
+    let wordCount = 0;
+
+    for (let i = 0; i < rule.words.length; i++) {
+      const word = rule.words[i];
+      const weight = weights[i] || 1;
+      if (hasWord(haystack, word)) {
+        weightedHits += weight;
+        wordCount += weight;
+      }
     }
-    if (hits > bestHits) {
-      bestHits = hits;
+
+    // Score = weighted hits, with a small bonus for covering more of the rule's vocabulary
+    const ruleScore = weightedHits * (1 + 0.1 * Math.min(wordCount / Math.max(rule.words.length, 1), 1));
+
+    if (ruleScore > bestScore) {
+      bestScore = ruleScore;
       bestCategory = rule.category;
     }
   }
 
+  // Step 3: Check if the best category exists in the user's list
   if (!bestCategory) return 'Other';
   const match = categories.find((category) => category.toLowerCase() === bestCategory!.toLowerCase());
   return match ?? 'Other';

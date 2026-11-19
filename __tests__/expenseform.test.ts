@@ -25,8 +25,9 @@ test('rejects missing category', () => {
 });
 
 test('rejects future date', () => {
-  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-  const errors = validateExpenseInput({ ...validInput(), date: tomorrow });
+  const future = new Date();
+  future.setDate(future.getDate() + 2);
+  const errors = validateExpenseInput({ ...validInput(), date: future.toISOString() });
   expect(errors.length).toBeGreaterThan(0);
 });
 
