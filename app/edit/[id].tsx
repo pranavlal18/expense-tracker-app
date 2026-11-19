@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Alert, Pressable, ScrollView, Text } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useExpenses } from '../../context/ExpensesContext';
@@ -6,9 +7,12 @@ import type { ExpenseFormValue, SplitConfig } from '../../components/ExpenseForm
 import { EmptyState } from '../../components/EmptyState';
 import { voidSharedExpenseSplit } from '../../lib/sharedExpenseService';
 import type { Expense } from '../../types/expense';
+import { useKeyboardAware } from '../../hooks/useKeyboardAware';
 
 export default function EditExpenseScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const scrollViewRef = useRef<ScrollView>(null);
+  const { bottomPadding } = useKeyboardAware({ basePadding: 40, extraPadding: 60 });
   const {
     expenses,
     categories,
@@ -122,7 +126,13 @@ export default function EditExpenseScreen() {
   return (
     <>
       <Stack.Screen options={{ title: 'Edit Expense' }} />
-      <ScrollView style={{ flex: 1, backgroundColor: '#F2F4F7' }} contentContainerStyle={{ padding: 16, gap: 16 }}>
+      <ScrollView
+        ref={scrollViewRef}
+        style={{ flex: 1, backgroundColor: '#F2F4F7' }}
+        contentContainerStyle={{ padding: 16, paddingBottom: bottomPadding, gap: 16 }}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
         <ExpenseForm
           key={expense.id}
           initial={expense}
@@ -131,6 +141,7 @@ export default function EditExpenseScreen() {
           onSubmit={handleSave}
           submitLabel="Save Changes"
           onAddCategory={addCategory}
+          scrollViewRef={scrollViewRef}
         />
         <Pressable
           onPress={handleDelete}

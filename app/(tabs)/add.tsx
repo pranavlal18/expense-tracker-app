@@ -10,6 +10,7 @@ import { toNoonISO } from '../../lib/month';
 import { parseReceipt } from '../../lib/receiptParser';
 import { parseAddParams } from '../../lib/scanPrefill';
 import type { Expense } from '../../types/expense';
+import { useKeyboardAware } from '../../hooks/useKeyboardAware';
 
 const TEAL = '#10B8A0';
 
@@ -45,6 +46,8 @@ export default function AddScreen() {
   const [scanning, setScanning] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const recovered = useRef(false);
+  const scrollViewRef = useRef<ScrollView>(null);
+  const { bottomPadding } = useKeyboardAware({ basePadding: 40, extraPadding: 60 });
 
   // The scan flow hands its result over as ?amount=&category=&date=&note=&low=.
   const prefill = useMemo(
@@ -260,8 +263,9 @@ export default function AddScreen() {
 
   return (
     <ScrollView
+      ref={scrollViewRef}
       style={{ flex: 1, backgroundColor: '#F2F4F7' }}
-      contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+      contentContainerStyle={{ padding: 16, paddingBottom: bottomPadding }}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
     >
@@ -307,6 +311,7 @@ export default function AddScreen() {
         onSubmit={handleSubmit}
         submitLabel="Save Expense"
         onAddCategory={addCategory}
+        scrollViewRef={scrollViewRef}
       />
       <BillCamera
         visible={cameraOpen}

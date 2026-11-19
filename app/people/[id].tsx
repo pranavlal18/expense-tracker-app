@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
   Linking,
   Modal,
+  Platform,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -227,7 +229,11 @@ export default function PersonDetailsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
+      <ScrollView
+        contentContainerStyle={{ padding: 16 }}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
         {/* Profile Card */}
         <View style={styles.profileCard}>
           <View style={styles.avatarLarge}>
@@ -541,135 +547,144 @@ export default function PersonDetailsScreen() {
         animationType="fade"
         onRequestClose={() => setShowSettleModal(false)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Record Cash Settlement</Text>
-              <Pressable
-                onPress={() => setShowSettleModal(false)}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              >
-                <Ionicons name="close" size={24} color={GREY} />
-              </Pressable>
-            </View>
-
-            <Text style={styles.modalSubtitle}>
-              Settlement with {person.name}
-            </Text>
-
-            {/* Direction Selection */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Direction</Text>
-              <View style={styles.directionToggleRow}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.modalOverlay}
+        >
+          <ScrollView
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
+            keyboardShouldPersistTaps="handled"
+            bounces={false}
+          >
+            <View style={styles.modalCard}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Record Cash Settlement</Text>
                 <Pressable
-                  style={[
-                    styles.directionChip,
-                    settleDirection === 'received' && styles.directionChipActiveReceived,
-                  ]}
-                  onPress={() => setSettleDirection('received')}
+                  onPress={() => setShowSettleModal(false)}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
-                  <Ionicons
-                    name="arrow-down-circle"
-                    size={16}
-                    color={settleDirection === 'received' ? '#059669' : GREY}
-                    style={{ marginRight: 4 }}
-                  />
-                  <Text
+                  <Ionicons name="close" size={24} color={GREY} />
+                </Pressable>
+              </View>
+
+              <Text style={styles.modalSubtitle}>
+                Settlement with {person.name}
+              </Text>
+
+              {/* Direction Selection */}
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Direction</Text>
+                <View style={styles.directionToggleRow}>
+                  <Pressable
                     style={[
-                      styles.directionChipText,
-                      settleDirection === 'received' && styles.directionChipTextActive,
+                      styles.directionChip,
+                      settleDirection === 'received' && styles.directionChipActiveReceived,
                     ]}
+                    onPress={() => setSettleDirection('received')}
                   >
-                    Received From
-                  </Text>
+                    <Ionicons
+                      name="arrow-down-circle"
+                      size={16}
+                      color={settleDirection === 'received' ? '#059669' : GREY}
+                      style={{ marginRight: 4 }}
+                    />
+                    <Text
+                      style={[
+                        styles.directionChipText,
+                        settleDirection === 'received' && styles.directionChipTextActive,
+                      ]}
+                    >
+                      Received From
+                    </Text>
+                  </Pressable>
+
+                  <Pressable
+                    style={[
+                      styles.directionChip,
+                      settleDirection === 'sent' && styles.directionChipActiveSent,
+                    ]}
+                    onPress={() => setSettleDirection('sent')}
+                  >
+                    <Ionicons
+                      name="arrow-up-circle"
+                      size={16}
+                      color={settleDirection === 'sent' ? '#DC2626' : GREY}
+                      style={{ marginRight: 4 }}
+                    />
+                    <Text
+                      style={[
+                        styles.directionChipText,
+                        settleDirection === 'sent' && styles.directionChipTextActive,
+                      ]}
+                    >
+                      Paid / Sent To
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
+
+              {/* Amount */}
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Amount (₹)</Text>
+                <TextInput
+                  style={styles.textInput}
+                  keyboardType="decimal-pad"
+                  value={settleAmount}
+                  onChangeText={setSettleAmount}
+                  placeholder="0.00"
+                  placeholderTextColor="#9CA3AF"
+                />
+              </View>
+
+              {/* Date */}
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Date (YYYY-MM-DD)</Text>
+                <TextInput
+                  style={styles.textInput}
+                  value={settleDate}
+                  onChangeText={setSettleDate}
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor="#9CA3AF"
+                />
+              </View>
+
+              {/* Note */}
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Note (Optional)</Text>
+                <TextInput
+                  style={styles.textInput}
+                  value={settleNote}
+                  onChangeText={setSettleNote}
+                  placeholder="e.g. Paid via UPI"
+                  placeholderTextColor="#9CA3AF"
+                />
+              </View>
+
+              {/* Modal Buttons */}
+              <View style={styles.modalBtnRow}>
+                <Pressable
+                  style={[styles.modalBtn, styles.modalCancelBtn]}
+                  onPress={() => setShowSettleModal(false)}
+                  disabled={isSubmittingSettle}
+                >
+                  <Text style={styles.modalCancelBtnText}>Cancel</Text>
                 </Pressable>
 
                 <Pressable
-                  style={[
-                    styles.directionChip,
-                    settleDirection === 'sent' && styles.directionChipActiveSent,
-                  ]}
-                  onPress={() => setSettleDirection('sent')}
+                  style={[styles.modalBtn, styles.modalSubmitBtn]}
+                  onPress={handleRecordSettlement}
+                  disabled={isSubmittingSettle}
                 >
-                  <Ionicons
-                    name="arrow-up-circle"
-                    size={16}
-                    color={settleDirection === 'sent' ? '#DC2626' : GREY}
-                    style={{ marginRight: 4 }}
-                  />
-                  <Text
-                    style={[
-                      styles.directionChipText,
-                      settleDirection === 'sent' && styles.directionChipTextActive,
-                    ]}
-                  >
-                    Paid / Sent To
-                  </Text>
+                  {isSubmittingSettle ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <Text style={styles.modalSubmitBtnText}>Record Settlement</Text>
+                  )}
                 </Pressable>
               </View>
             </View>
-
-            {/* Amount */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Amount (₹)</Text>
-              <TextInput
-                style={styles.textInput}
-                keyboardType="decimal-pad"
-                value={settleAmount}
-                onChangeText={setSettleAmount}
-                placeholder="0.00"
-                placeholderTextColor="#9CA3AF"
-              />
-            </View>
-
-            {/* Date */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Date (YYYY-MM-DD)</Text>
-              <TextInput
-                style={styles.textInput}
-                value={settleDate}
-                onChangeText={setSettleDate}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor="#9CA3AF"
-              />
-            </View>
-
-            {/* Note */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Note (Optional)</Text>
-              <TextInput
-                style={styles.textInput}
-                value={settleNote}
-                onChangeText={setSettleNote}
-                placeholder="e.g. Paid via UPI"
-                placeholderTextColor="#9CA3AF"
-              />
-            </View>
-
-            {/* Modal Buttons */}
-            <View style={styles.modalBtnRow}>
-              <Pressable
-                style={[styles.modalBtn, styles.modalCancelBtn]}
-                onPress={() => setShowSettleModal(false)}
-                disabled={isSubmittingSettle}
-              >
-                <Text style={styles.modalCancelBtnText}>Cancel</Text>
-              </Pressable>
-
-              <Pressable
-                style={[styles.modalBtn, styles.modalSubmitBtn]}
-                onPress={handleRecordSettlement}
-                disabled={isSubmittingSettle}
-              >
-                {isSubmittingSettle ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <Text style={styles.modalSubmitBtnText}>Record Settlement</Text>
-                )}
-              </Pressable>
-            </View>
-          </View>
-        </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );

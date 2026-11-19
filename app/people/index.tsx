@@ -3,7 +3,9 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -543,6 +545,8 @@ export default function PeopleScreen() {
           keyExtractor={(item) => item.id}
           ListHeaderComponent={renderPendingReviews}
           contentContainerStyle={{ paddingBottom: 24 }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           renderItem={({ item }) => {
             const { netMinor, netRupees, hasTransactions } = getPersonBalance(item.id);
             const primaryPhone = item.phoneNumbers[0]?.raw;
@@ -616,84 +620,93 @@ export default function PeopleScreen() {
         transparent={true}
         onRequestClose={() => setShowAddModal(false)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Add Person</Text>
-              <Pressable onPress={() => setShowAddModal(false)}>
-                <Ionicons name="close" size={24} color={GREY} />
-              </Pressable>
-            </View>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.modalOverlay}
+        >
+          <ScrollView
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
+            keyboardShouldPersistTaps="handled"
+            bounces={false}
+          >
+            <View style={styles.modalCard}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Add Person</Text>
+                <Pressable onPress={() => setShowAddModal(false)}>
+                  <Ionicons name="close" size={24} color={GREY} />
+                </Pressable>
+              </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Name *</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="e.g. Rahul Sharma"
-                value={newName}
-                onChangeText={setNewName}
-                autoFocus
-              />
-            </View>
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Name *</Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="e.g. Rahul Sharma"
+                  value={newName}
+                  onChangeText={setNewName}
+                  autoFocus
+                />
+              </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Phone Number (Optional)</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="e.g. 9876543210 or +91 9876543210"
-                value={newPhone}
-                onChangeText={setNewPhone}
-                keyboardType="phone-pad"
-              />
-              <Text style={styles.helperText}>
-                Indian numbers will be automatically formatted to canonical +91 format.
-              </Text>
-            </View>
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Phone Number (Optional)</Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="e.g. 9876543210 or +91 9876543210"
+                  value={newPhone}
+                  onChangeText={setNewPhone}
+                  keyboardType="phone-pad"
+                />
+                <Text style={styles.helperText}>
+                  Indian numbers will be automatically formatted to canonical +91 format.
+                </Text>
+              </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Phone Label</Text>
-              <View style={styles.labelRow}>
-                {['mobile', 'work', 'home', 'other'].map((lbl) => (
-                  <Pressable
-                    key={lbl}
-                    style={[
-                      styles.labelChip,
-                      newPhoneLabel === lbl && styles.labelChipActive,
-                    ]}
-                    onPress={() => setNewPhoneLabel(lbl)}
-                  >
-                    <Text
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Phone Label</Text>
+                <View style={styles.labelRow}>
+                  {['mobile', 'work', 'home', 'other'].map((lbl) => (
+                    <Pressable
+                      key={lbl}
                       style={[
-                        styles.labelChipText,
-                        newPhoneLabel === lbl && styles.labelChipTextActive,
+                        styles.labelChip,
+                        newPhoneLabel === lbl && styles.labelChipActive,
                       ]}
+                      onPress={() => setNewPhoneLabel(lbl)}
                     >
-                      {lbl}
-                    </Text>
-                  </Pressable>
-                ))}
+                      <Text
+                        style={[
+                          styles.labelChipText,
+                          newPhoneLabel === lbl && styles.labelChipTextActive,
+                        ]}
+                      >
+                        {lbl}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+
+              <View style={styles.modalButtons}>
+                <Pressable
+                  style={[styles.modalBtn, styles.cancelBtn]}
+                  onPress={() => setShowAddModal(false)}
+                >
+                  <Text style={styles.cancelBtnText}>Cancel</Text>
+                </Pressable>
+                <Pressable
+                  style={[styles.modalBtn, styles.saveBtn, isSubmitting && { opacity: 0.6 }]}
+                  onPress={handleAddManual}
+                  disabled={isSubmitting}
+                >
+                  <Text style={styles.saveBtnText}>
+                    {isSubmitting ? 'Saving...' : 'Add Person'}
+                  </Text>
+                </Pressable>
               </View>
             </View>
-
-            <View style={styles.modalButtons}>
-              <Pressable
-                style={[styles.modalBtn, styles.cancelBtn]}
-                onPress={() => setShowAddModal(false)}
-              >
-                <Text style={styles.cancelBtnText}>Cancel</Text>
-              </Pressable>
-              <Pressable
-                style={[styles.modalBtn, styles.saveBtn, isSubmitting && { opacity: 0.6 }]}
-                onPress={handleAddManual}
-                disabled={isSubmitting}
-              >
-                <Text style={styles.saveBtnText}>
-                  {isSubmitting ? 'Saving...' : 'Add Person'}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Select from Contacts Modal */}
@@ -735,6 +748,8 @@ export default function PeopleScreen() {
             <FlatList
               data={filteredContacts}
               keyExtractor={(item) => item.id || String(Math.random())}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
               renderItem={({ item }) => {
                 const phone = item.phoneNumbers?.[0]?.number || '';
                 return (

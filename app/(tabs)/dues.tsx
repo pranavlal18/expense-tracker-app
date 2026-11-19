@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,6 +8,7 @@ import { toNoonISO, toTodayLocalKey } from '../../lib/month';
 import { splitLoans, validateLoanInput } from '../../lib/loans';
 import { rupees } from '../../lib/expenses';
 import type { Loan, LoanType } from '../../types/expense';
+import { useKeyboardAware } from '../../hooks/useKeyboardAware';
 
 function toDayInput(): string {
   return toTodayLocalKey();
@@ -98,6 +99,21 @@ export default function LoansScreen() {
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
 
+  const scrollViewRef = useRef<ScrollView>(null);
+  const loanFormY = useRef<number>(0);
+  const { bottomPadding } = useKeyboardAware({ basePadding: 40, extraPadding: 60 });
+
+  const handleFocusLoanField = () => {
+    if (scrollViewRef.current && loanFormY.current > 0) {
+      setTimeout(() => {
+        scrollViewRef.current?.scrollTo({
+          y: Math.max(0, loanFormY.current - 20),
+          animated: true,
+        });
+      }, 100);
+    }
+  };
+
   const handleAdd = async () => {
     const parsed = Number(amount);
     const isoDate = toISODate(date);
@@ -135,7 +151,13 @@ export default function LoansScreen() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: '#F2F4F7' }}>
+    <ScrollView
+      ref={scrollViewRef}
+      style={{ flex: 1, backgroundColor: '#F2F4F7' }}
+      contentContainerStyle={{ paddingBottom: bottomPadding }}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+    >
       <View style={{ padding: 16 }}>
         {/* Unified Ledger Balance Overview */}
         <View
@@ -206,7 +228,12 @@ export default function LoansScreen() {
           <Ionicons name="chevron-forward" size={20} color="#fff" />
         </Pressable>
 
-        <View style={{ backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' }}>
+        <View
+          onLayout={(e) => {
+            loanFormY.current = e.nativeEvent.layout.y;
+          }}
+          style={{ backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' }}
+        >
           <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
             <Text style={{ fontSize: 15, fontWeight: '700' }}>Add loan</Text>
           </View>
@@ -217,6 +244,7 @@ export default function LoansScreen() {
               onChangeText={setPerson}
               placeholder="Name"
               testID="person-input"
+              onFocus={handleFocusLoanField}
               style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
             />
           </View>
@@ -228,6 +256,7 @@ export default function LoansScreen() {
               placeholder="0"
               keyboardType="numeric"
               testID="amount-input"
+              onFocus={handleFocusLoanField}
               style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
             />
           </View>
@@ -265,6 +294,7 @@ export default function LoansScreen() {
               onChangeText={setDate}
               placeholder="yyyy-MM-dd"
               testID="date-input"
+              onFocus={handleFocusLoanField}
               style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
             />
           </View>
@@ -275,6 +305,7 @@ export default function LoansScreen() {
               onChangeText={setNote}
               placeholder="Add a note"
               testID="note-input"
+              onFocus={handleFocusLoanField}
               style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
             />
           </View>

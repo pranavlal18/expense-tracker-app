@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, Switch, ScrollView } from 'react-native';
 import type { Expense, Person } from '../types/expense';
 import { dayInputFromISO } from '../lib/month';
@@ -33,6 +33,7 @@ export type ExpenseFormProps = {
   submitLabel: string;
   onAddCategory?: (name: string) => Promise<boolean>;
   highlight?: ExpenseFormHighlight[];
+  scrollViewRef?: React.RefObject<ScrollView | null>;
 };
 
 export function ExpenseForm({
@@ -43,6 +44,7 @@ export function ExpenseForm({
   submitLabel,
   onAddCategory,
   highlight,
+  scrollViewRef,
 }: ExpenseFormProps) {
   const [amount, setAmount] = useState(initial?.amount != null ? String(initial.amount) : '');
   const [category, setCategory] = useState(initial?.category ?? '');
@@ -52,6 +54,21 @@ export function ExpenseForm({
   const [showNewCat, setShowNewCat] = useState(false);
   const [newCat, setNewCat] = useState('');
   const [newCatError, setNewCatError] = useState('');
+
+  // Field position registry for auto-scrolling focused inputs into view
+  const fieldPositions = useRef<Record<string, number>>({});
+
+  const handleFocusField = (fieldKey: string) => {
+    const y = fieldPositions.current[fieldKey];
+    if (typeof y === 'number' && scrollViewRef?.current) {
+      setTimeout(() => {
+        scrollViewRef.current?.scrollTo({
+          y: Math.max(0, y - 30),
+          animated: true,
+        });
+      }, 100);
+    }
+  };
 
   // Split state
   const [isSplit, setIsSplit] = useState(Boolean(initialSplitConfig));
@@ -237,7 +254,12 @@ export function ExpenseForm({
       }}
     >
       {/* Amount Input */}
-      <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+      <View
+        onLayout={(e) => {
+          fieldPositions.current['amount'] = e.nativeEvent.layout.y;
+        }}
+        style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}
+      >
         <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
           Amount (₹)
         </Text>
@@ -247,13 +269,19 @@ export function ExpenseForm({
           placeholder="0"
           keyboardType="numeric"
           testID="amount-input"
+          onFocus={() => handleFocusField('amount')}
           style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
         />
         {lowHint('amount')}
       </View>
 
       {/* Category Picker */}
-      <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+      <View
+        onLayout={(e) => {
+          fieldPositions.current['category'] = e.nativeEvent.layout.y;
+        }}
+        style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}
+      >
         <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
           Category
         </Text>
@@ -313,6 +341,7 @@ export function ExpenseForm({
               placeholder="Category name"
               maxLength={30}
               testID="new-category-input"
+              onFocus={() => handleFocusField('category')}
               style={{
                 flex: 1,
                 borderWidth: 1,
@@ -342,7 +371,12 @@ export function ExpenseForm({
       </View>
 
       {/* Date Input */}
-      <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+      <View
+        onLayout={(e) => {
+          fieldPositions.current['date'] = e.nativeEvent.layout.y;
+        }}
+        style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}
+      >
         <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
           Date (yyyy-MM-dd)
         </Text>
@@ -351,13 +385,19 @@ export function ExpenseForm({
           onChangeText={setDate}
           placeholder="yyyy-MM-dd"
           testID="date-input"
+          onFocus={() => handleFocusField('date')}
           style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
         />
         {lowHint('date')}
       </View>
 
       {/* Note Input */}
-      <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+      <View
+        onLayout={(e) => {
+          fieldPositions.current['note'] = e.nativeEvent.layout.y;
+        }}
+        style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}
+      >
         <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
           Note (optional, max 140)
         </Text>
@@ -368,6 +408,7 @@ export function ExpenseForm({
           multiline
           maxLength={140}
           testID="note-input"
+          onFocus={() => handleFocusField('note')}
           style={{
             borderWidth: 1,
             borderColor: '#E5E7EB',
@@ -380,7 +421,12 @@ export function ExpenseForm({
       </View>
 
       {/* Split Expense Section */}
-      <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' }}>
+      <View
+        onLayout={(e) => {
+          fieldPositions.current['split'] = e.nativeEvent.layout.y;
+        }}
+        style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' }}
+      >
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View>
             <Text style={{ fontSize: 15, fontWeight: '700', color: '#111827' }}>Split with others</Text>
@@ -548,6 +594,7 @@ export function ExpenseForm({
                       placeholder="0"
                       keyboardType="numeric"
                       testID="custom-share-self"
+                      onFocus={() => handleFocusField('split')}
                       style={{
                         borderWidth: 1,
                         borderColor: '#D1D5DB',
@@ -590,6 +637,7 @@ export function ExpenseForm({
                           placeholder="0"
                           keyboardType="numeric"
                           testID={`custom-share-${pId}`}
+                          onFocus={() => handleFocusField('split')}
                           style={{
                             borderWidth: 1,
                             borderColor: '#D1D5DB',
