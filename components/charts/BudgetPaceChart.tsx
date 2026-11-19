@@ -1,0 +1,93 @@
+import React, { memo, useMemo } from 'react';
+import { View, Text } from 'react-native';
+import { LineChart } from 'react-native-gifted-charts';
+
+type PaceData = { day: number; cumulative: number; pace: number };
+type Props = { data: PaceData[]; monthTotal: number };
+
+function BudgetPaceChart({ data, monthTotal }: Props) {
+  const dim = data.length;
+  const showLabel = useMemo(() => {
+    if (dim === 0) return new Set<number>();
+    return new Set([1, Math.round(dim / 4), Math.round(dim / 2), Math.round((dim * 3) / 4), dim]);
+  }, [dim]);
+
+  const actualData = useMemo(
+    () =>
+      data.map(({ day, cumulative }) => ({
+        value: cumulative,
+        label: showLabel.has(day) ? String(day) : '',
+      })),
+    [data, showLabel],
+  );
+
+  const paceData = useMemo(
+    () =>
+      data.map(({ pace }) => ({
+        value: pace,
+      })),
+    [data],
+  );
+
+  if (data.length === 0) {
+    return <Text style={{ fontSize: 14, color: '#6B7280' }}>No data</Text>;
+  }
+
+  const maxCumulative = data[data.length - 1]?.cumulative ?? 0;
+  const maxVal = Math.max(monthTotal * 1.1, maxCumulative * 1.05);
+  const niceMax = Math.ceil(maxVal / 1000) * 1000;
+
+  return (
+    <View>
+      <LineChart
+        data={actualData}
+        data2={paceData}
+        height={140}
+        curved
+        areaChart
+        color1="#10B8A0"
+        color2="#9CA3AF"
+        thickness1={2.5}
+        thickness2={1.5}
+        startFillColor1="rgba(16,184,160,0.15)"
+        endFillColor1="rgba(16,184,160,0.02)"
+        startOpacity1={0.15}
+        endOpacity1={0.02}
+        hideDataPoints1
+        hideDataPoints2
+        noOfSections={3}
+        maxValue={niceMax}
+        yAxisTextStyle={{ color: '#9CA3AF', fontSize: 10 }}
+        xAxisLabelTextStyle={{ color: '#9CA3AF', fontSize: 10 }}
+        formatYLabel={(v: string) => {
+          const n = Number(v);
+          return n >= 1000 ? `${Math.round(n / 1000)}k` : v;
+        }}
+        hideRules={false}
+        rulesColor="#F3F4F6"
+        yAxisColor="transparent"
+        xAxisColor="#E5E7EB"
+        isAnimated
+        animationDuration={600}
+        spacing={Math.max(2, 280 / dim)}
+      />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
+        <View style={{ width: 16, height: 3, backgroundColor: '#10B8A0', borderRadius: 1 }} />
+        <Text style={{ fontSize: 10, color: '#6B7280' }}>Actual</Text>
+        <View
+          style={{
+            width: 16,
+            height: 0,
+            borderTopWidth: 1.5,
+            borderStyle: 'dashed',
+            borderColor: '#9CA3AF',
+            marginLeft: 8,
+          }}
+        />
+        <Text style={{ fontSize: 10, color: '#6B7280' }}>Even pace</Text>
+      </View>
+    </View>
+  );
+}
+
+export default memo(BudgetPaceChart);

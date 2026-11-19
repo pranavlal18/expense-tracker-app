@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "expense-tracker",
+    "name": "Expense Tracker",
     "slug": "expense-tracker",
     "version": "1.0.1",
     "orientation": "portrait",
@@ -51,6 +51,21 @@
           "photosPermission": "Allow Expense Tracker to pick a bill photo so it can read the amount on this device.",
           "cameraPermission": "Allow Expense Tracker to photograph a bill so it can read the amount on this device.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Expense Tracker to photograph a bill so it can read the amount on this device.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Allow Expense Tracker to select contacts for splitting expenses."
         }
       ],
       [
