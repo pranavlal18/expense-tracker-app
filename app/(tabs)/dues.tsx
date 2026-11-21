@@ -9,6 +9,7 @@ import { splitLoans, validateLoanInput } from '../../lib/loans';
 import { rupees } from '../../lib/expenses';
 import type { Loan, LoanType } from '../../types/expense';
 import { useKeyboardAware } from '../../hooks/useKeyboardAware';
+import { Kit } from '@/constants/KitTheme';
 
 function toDayInput(): string {
   return toTodayLocalKey();
@@ -23,10 +24,10 @@ function LoanCard({ loan, onSettle }: { loan: Loan; onSettle?: (loan: Loan) => v
   return (
     <View
       style={{
-        backgroundColor: '#fff',
+        backgroundColor: Kit.white,
         padding: 12,
         borderBottomWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Kit.rule,
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -45,9 +46,9 @@ function LoanCard({ loan, onSettle }: { loan: Loan; onSettle?: (loan: Loan) => v
         {onSettle && (
           <Pressable
             onPress={() => onSettle(loan)}
-            style={{ marginTop: 6, backgroundColor: '#10B8A0', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 }}
+            style={{ marginTop: 6, backgroundColor: Kit.green, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 }}
           >
-            <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Settle</Text>
+            <Text style={{ color: Kit.white, fontSize: 13, fontWeight: '700' }}>Settle</Text>
           </Pressable>
         )}
       </View>
@@ -153,7 +154,7 @@ export default function LoansScreen() {
   return (
     <ScrollView
       ref={scrollViewRef}
-      style={{ flex: 1, backgroundColor: '#F2F4F7' }}
+      style={{ flex: 1, backgroundColor: Kit.ground }}
       contentContainerStyle={{ paddingBottom: bottomPadding }}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
@@ -162,12 +163,12 @@ export default function LoansScreen() {
         {/* Unified Ledger Balance Overview */}
         <View
           style={{
-            backgroundColor: '#fff',
+            backgroundColor: Kit.white,
             borderRadius: 16,
             padding: 16,
             marginBottom: 16,
             borderWidth: 1,
-            borderColor: '#E5E7EB',
+            borderColor: Kit.rule,
           }}
         >
           <Text style={{ fontSize: 13, fontWeight: '700', color: '#6B7280', textTransform: 'uppercase', marginBottom: 8 }}>
@@ -179,7 +180,7 @@ export default function LoansScreen() {
               style={{
                 fontSize: 18,
                 fontWeight: '700',
-                color: overallNetMinor > 0 ? '#10B8A0' : overallNetMinor < 0 ? '#EF4444' : '#6B7280',
+                color: overallNetMinor > 0 ? Kit.green : overallNetMinor < 0 ? '#EF4444' : '#6B7280',
               }}
             >
               {overallNetMinor > 0
@@ -192,11 +193,11 @@ export default function LoansScreen() {
           <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: '#F3F4F6', paddingTop: 10 }}>
             <View style={{ flex: 1, alignItems: 'center' }}>
               <Text style={{ fontSize: 11, color: '#6B7280', marginBottom: 2 }}>Total to Get</Text>
-              <Text style={{ fontSize: 14, fontWeight: '700', color: '#10B8A0' }}>
+              <Text style={{ fontSize: 14, fontWeight: '700', color: Kit.green }}>
                 {formatINR(rupees(totalReceivableMinor))}
               </Text>
             </View>
-            <View style={{ width: 1, backgroundColor: '#E5E7EB' }} />
+            <View style={{ width: 1, backgroundColor: Kit.rule }} />
             <View style={{ flex: 1, alignItems: 'center' }}>
               <Text style={{ fontSize: 11, color: '#6B7280', marginBottom: 2 }}>Total to Pay</Text>
               <Text style={{ fontSize: 14, fontWeight: '700', color: '#EF4444' }}>
@@ -209,7 +210,7 @@ export default function LoansScreen() {
         <Pressable
           onPress={() => router.push('/people' as any)}
           style={{
-            backgroundColor: '#10B8A0',
+            backgroundColor: Kit.green,
             borderRadius: 12,
             padding: 14,
             flexDirection: 'row',
@@ -221,7 +222,7 @@ export default function LoansScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Ionicons name="people" size={24} color="#fff" />
             <View>
-              <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>People Directory</Text>
+              <Text style={{ color: Kit.white, fontSize: 16, fontWeight: '700' }}>People Directory</Text>
               <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 12 }}>Manage contacts & balances</Text>
             </View>
           </View>
@@ -232,12 +233,12 @@ export default function LoansScreen() {
           onLayout={(e) => {
             loanFormY.current = e.nativeEvent.layout.y;
           }}
-          style={{ backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' }}
+          style={{ backgroundColor: Kit.white, borderRadius: 12, borderWidth: 1, borderColor: Kit.rule, overflow: 'hidden' }}
         >
-          <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+          <View style={{ padding: 16, borderBottomWidth: 1, borderColor: Kit.rule }}>
             <Text style={{ fontSize: 15, fontWeight: '700' }}>Add loan</Text>
           </View>
-          <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+          <View style={{ padding: 16, borderBottomWidth: 1, borderColor: Kit.rule }}>
             <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Person</Text>
             <TextInput
               value={person}
@@ -245,10 +246,10 @@ export default function LoansScreen() {
               placeholder="Name"
               testID="person-input"
               onFocus={handleFocusLoanField}
-              style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
+              style={{ borderWidth: 1, borderColor: Kit.rule, borderRadius: 8, padding: 10, fontSize: 16 }}
             />
           </View>
-          <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+          <View style={{ padding: 16, borderBottomWidth: 1, borderColor: Kit.rule }}>
             <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Amount (₹)</Text>
             <TextInput
               value={amount}
@@ -257,10 +258,10 @@ export default function LoansScreen() {
               keyboardType="numeric"
               testID="amount-input"
               onFocus={handleFocusLoanField}
-              style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
+              style={{ borderWidth: 1, borderColor: Kit.rule, borderRadius: 8, padding: 10, fontSize: 16 }}
             />
           </View>
-          <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+          <View style={{ padding: 16, borderBottomWidth: 1, borderColor: Kit.rule }}>
             <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Type</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {(['lent', 'borrowed'] as LoanType[]).map((t) => {
@@ -275,11 +276,11 @@ export default function LoansScreen() {
                       paddingVertical: 8,
                       borderRadius: 16,
                       borderWidth: 1,
-                      borderColor: selected ? '#10B8A0' : '#E5E7EB',
-                      backgroundColor: selected ? '#10B8A0' : '#fff',
+                      borderColor: selected ? Kit.green : Kit.rule,
+                      backgroundColor: selected ? Kit.green : Kit.white,
                     }}
                   >
-                    <Text style={{ color: selected ? '#fff' : '#111827', fontSize: 13, fontWeight: '600' }}>
+                    <Text style={{ color: selected ? Kit.white : '#111827', fontSize: 13, fontWeight: '600' }}>
                       {t === 'lent' ? 'Lent (To Get)' : 'Borrowed (To Pay)'}
                     </Text>
                   </Pressable>
@@ -287,7 +288,7 @@ export default function LoansScreen() {
               })}
             </View>
           </View>
-          <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+          <View style={{ padding: 16, borderBottomWidth: 1, borderColor: Kit.rule }}>
             <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Date (yyyy-MM-dd)</Text>
             <TextInput
               value={date}
@@ -295,10 +296,10 @@ export default function LoansScreen() {
               placeholder="yyyy-MM-dd"
               testID="date-input"
               onFocus={handleFocusLoanField}
-              style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
+              style={{ borderWidth: 1, borderColor: Kit.rule, borderRadius: 8, padding: 10, fontSize: 16 }}
             />
           </View>
-          <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+          <View style={{ padding: 16, borderBottomWidth: 1, borderColor: Kit.rule }}>
             <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>Note (optional)</Text>
             <TextInput
               value={note}
@@ -306,11 +307,11 @@ export default function LoansScreen() {
               placeholder="Add a note"
               testID="note-input"
               onFocus={handleFocusLoanField}
-              style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, padding: 10, fontSize: 16 }}
+              style={{ borderWidth: 1, borderColor: Kit.rule, borderRadius: 8, padding: 10, fontSize: 16 }}
             />
           </View>
           {errors.length > 0 && (
-            <View style={{ padding: 16, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
+            <View style={{ padding: 16, borderBottomWidth: 1, borderColor: Kit.rule }}>
               {errors.map((e) => (
                 <Text key={e} style={{ color: '#DC2626', fontSize: 13, marginBottom: 4 }}>
                   {e}
@@ -322,20 +323,20 @@ export default function LoansScreen() {
             <Pressable
               onPress={handleAdd}
               testID="add-loan-button"
-              style={{ backgroundColor: '#10B8A0', borderRadius: 8, padding: 14, alignItems: 'center' }}
+              style={{ backgroundColor: Kit.green, borderRadius: 8, padding: 14, alignItems: 'center' }}
             >
-              <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>Add Loan</Text>
+              <Text style={{ color: Kit.white, fontSize: 16, fontWeight: '700' }}>Add Loan</Text>
             </Pressable>
           </View>
         </View>
 
         <Text style={{ marginTop: 20, marginBottom: 8, fontSize: 15, fontWeight: '700' }}>To Pay (borrowed pending)</Text>
         {toPay.length === 0 ? (
-          <View style={{ backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', padding: 16 }}>
+          <View style={{ backgroundColor: Kit.white, borderRadius: 12, borderWidth: 1, borderColor: Kit.rule, padding: 16 }}>
             <Text style={{ color: '#6B7280' }}>Nothing to pay</Text>
           </View>
         ) : (
-          <View style={{ borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' }}>
+          <View style={{ borderRadius: 12, borderWidth: 1, borderColor: Kit.rule, overflow: 'hidden' }}>
             {toPay.map((l) => (
               <LoanCard key={l.id} loan={l} onSettle={handleSettle} />
             ))}
@@ -344,11 +345,11 @@ export default function LoansScreen() {
 
         <Text style={{ marginTop: 20, marginBottom: 8, fontSize: 15, fontWeight: '700' }}>To Get (lent pending)</Text>
         {toGet.length === 0 ? (
-          <View style={{ backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', padding: 16 }}>
+          <View style={{ backgroundColor: Kit.white, borderRadius: 12, borderWidth: 1, borderColor: Kit.rule, padding: 16 }}>
             <Text style={{ color: '#6B7280' }}>Nothing to get</Text>
           </View>
         ) : (
-          <View style={{ borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' }}>
+          <View style={{ borderRadius: 12, borderWidth: 1, borderColor: Kit.rule, overflow: 'hidden' }}>
             {toGet.map((l) => (
               <LoanCard key={l.id} loan={l} onSettle={handleSettle} />
             ))}
@@ -357,11 +358,11 @@ export default function LoansScreen() {
 
         <Text style={{ marginTop: 20, marginBottom: 8, fontSize: 15, fontWeight: '700' }}>Settled history</Text>
         {settled.length === 0 ? (
-          <View style={{ backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', padding: 16 }}>
+          <View style={{ backgroundColor: Kit.white, borderRadius: 12, borderWidth: 1, borderColor: Kit.rule, padding: 16 }}>
             <Text style={{ color: '#6B7280' }}>No settled loans</Text>
           </View>
         ) : (
-          <View style={{ borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' }}>
+          <View style={{ borderRadius: 12, borderWidth: 1, borderColor: Kit.rule, overflow: 'hidden' }}>
             {settled.map((l) => (
               <LoanCard key={l.id} loan={l} />
             ))}

@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import { ExpensesProvider } from '@/context/ExpensesContext';
+import { Kit } from '@/constants/KitTheme';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -54,6 +55,14 @@ function RootLayoutNav() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="edit/[id]" options={{ title: 'Edit Expense' }} />
           <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+          <Stack.Screen
+            name="settings"
+            options={{
+              title: 'Settings',
+              headerStyle: { backgroundColor: Kit.green },
+              headerTintColor: Kit.white,
+            }}
+          />
           <Stack.Screen
             name="people/index"
             options={{

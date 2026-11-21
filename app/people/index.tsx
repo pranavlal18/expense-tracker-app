@@ -24,11 +24,12 @@ import { calculateNetBalance } from '../../lib/ledger';
 import { rupees } from '../../lib/expenses';
 import type { Person } from '../../types/expense';
 import type { CounterpartyRef, LoanCounterpartyMapping } from '../../types/ledger';
+import { Kit } from '@/constants/KitTheme';
 
-const TEAL = '#10B8A0';
+const TEAL = Kit.green;
 const RED = '#EF4444';
-const GREY = '#6B7280';
-const LIGHT_BG = '#F3F4F6';
+const GREY = Kit.sub;
+const LIGHT_BG = Kit.field;
 
 interface DeviceContactItem {
   id?: string;
@@ -428,7 +429,7 @@ export default function PeopleScreen() {
                   </Text>
                   <View style={styles.archivedButtonsRow}>
                     <Pressable
-                      style={[styles.confirmBtn, { backgroundColor: '#6B7280' }]}
+                      style={[styles.confirmBtn, { backgroundColor: Kit.sub }]}
                       disabled={actionInProgress}
                       onPress={() =>
                         handleConfirmMapping(mapping.loanId, candidatePerson.id, {
@@ -785,13 +786,13 @@ export default function PeopleScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Kit.ground,
   },
   headerBar: {
     backgroundColor: '#fff',
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Kit.rule,
   },
   searchBox: {
     flexDirection: 'row',
@@ -804,7 +805,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: '#111827',
+    color: Kit.ink,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -859,7 +860,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Kit.field,
   },
   avatar: {
     width: 44,
@@ -881,7 +882,7 @@ const styles = StyleSheet.create({
   personName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#111827',
+    color: Kit.ink,
   },
   personPhone: {
     fontSize: 13,
@@ -933,7 +934,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#111827',
+    color: Kit.ink,
   },
   inputGroup: {
     marginBottom: 16,
@@ -951,7 +952,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 15,
-    color: '#111827',
+    color: Kit.ink,
   },
   helperText: {
     fontSize: 11,
@@ -1014,12 +1015,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Kit.rule,
   },
   contactsTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#111827',
+    color: Kit.ink,
   },
   contactsSearchBox: {
     flexDirection: 'row',
@@ -1036,7 +1037,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Kit.field,
   },
   avatarSmall: {
     width: 36,
@@ -1055,7 +1056,7 @@ const styles = StyleSheet.create({
   contactName: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#111827',
+    color: Kit.ink,
   },
   contactPhone: {
     fontSize: 13,
@@ -1090,7 +1091,7 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Kit.rule,
   },
   reviewCardTop: {
     flexDirection: 'row',
@@ -1101,7 +1102,7 @@ const styles = StyleSheet.create({
   reviewLoanName: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#111827',
+    color: Kit.ink,
   },
   reviewLoanMeta: {
     fontSize: 12,
@@ -1132,7 +1133,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 6,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: Kit.field,
     marginBottom: 8,
   },
   provBalanceLabel: {
@@ -1147,7 +1148,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Kit.ground,
     borderRadius: 8,
     padding: 10,
   },
@@ -1160,7 +1161,7 @@ const styles = StyleSheet.create({
   candidateName: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#111827',
+    color: Kit.ink,
     marginTop: 1,
   },
   candidatePhone: {
@@ -1180,7 +1181,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   ambiguousContainer: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Kit.ground,
     borderRadius: 8,
     padding: 10,
   },
@@ -1190,7 +1191,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 6,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: Kit.rule,
     marginTop: 6,
   },
   archivedActionContainer: {

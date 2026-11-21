@@ -10,6 +10,7 @@ import { loadPeople } from '../../lib/people';
 import { formatINR } from '../../lib/currency';
 import { MonthPicker } from '../../components/MonthPicker';
 import { toMonthKey } from '../../lib/month';
+import { Kit } from '@/constants/KitTheme';
 import {
   daysInMonth,
   getDailyTotals,
@@ -31,25 +32,25 @@ import WeekdayChart from '../../components/charts/WeekdayChart';
 import BudgetPaceChart from '../../components/charts/BudgetPaceChart';
 
 const cardStyle = {
-  backgroundColor: '#fff',
+  backgroundColor: Kit.white,
   marginHorizontal: 16,
   marginBottom: 16,
   padding: 16,
   borderRadius: 12,
   borderBottomWidth: 1,
-  borderColor: '#E5E7EB',
+  borderColor: Kit.rule,
 } as const;
 
 const titleStyle = {
   fontSize: 16,
   fontWeight: '700' as const,
-  color: '#111827',
+  color: Kit.ink,
   marginBottom: 12,
 };
 
 const subtitleStyle = {
   fontSize: 12,
-  color: '#6B7280',
+  color: Kit.sub,
   marginBottom: 8,
 };
 
@@ -170,32 +171,32 @@ export default function StatsScreen() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: '#F2F4F7' }}>
+    <ScrollView style={{ flex: 1, backgroundColor: Kit.ground }}>
       <MonthPicker value={month} onChange={setMonth} />
 
       {/* Summary card */}
-      <View style={{ backgroundColor: '#fff', margin: 16, padding: 16, borderRadius: 12, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
-        <Text style={{ fontSize: 14, color: '#6B7280' }}>{month}</Text>
-        <Text style={{ fontSize: 26, fontWeight: '800', color: '#111827' }}>{formatINR(personalTotal)}</Text>
-        <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 2 }}>Personal Spending</Text>
+      <View style={{ backgroundColor: Kit.white, margin: 16, padding: 16, borderRadius: 12, borderBottomWidth: 1, borderColor: Kit.rule }}>
+        <Text style={{ fontSize: 14, color: Kit.sub }}>{month}</Text>
+        <Text style={{ fontSize: 26, fontWeight: '800', color: Kit.ink }}>{formatINR(personalTotal)}</Text>
+        <Text style={{ fontSize: 12, color: Kit.sub, marginTop: 2 }}>Personal Spending</Text>
 
-        <View style={{ height: 1, backgroundColor: '#E5E7EB', marginVertical: 12 }} />
+        <View style={{ height: 1, backgroundColor: Kit.rule, marginVertical: 12 }} />
 
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-          <Text style={{ fontSize: 14, color: '#111827' }}>Bills: {count}</Text>
-          <Text style={{ fontSize: 14, color: '#111827' }}>
+          <Text style={{ fontSize: 14, color: Kit.ink }}>Bills: {count}</Text>
+          <Text style={{ fontSize: 14, color: Kit.ink }}>
             Avg/day: {formatINR(Math.round(dailyAveragePersonal * 100) / 100)}
           </Text>
         </View>
 
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
-          <Text style={{ fontSize: 13, color: '#6B7280' }}>Gross Merchant Outflow:</Text>
-          <Text style={{ fontSize: 13, fontWeight: '600', color: '#111827' }}>{formatINR(grossOutflow)}</Text>
+          <Text style={{ fontSize: 13, color: Kit.sub }}>Gross Merchant Outflow:</Text>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: Kit.ink }}>{formatINR(grossOutflow)}</Text>
         </View>
 
         {othersAllocated > 0 && (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
-            <Text style={{ fontSize: 13, color: '#6B7280' }}>Others' Allocated Shares:</Text>
+            <Text style={{ fontSize: 13, color: Kit.sub }}>Others' Allocated Shares:</Text>
             <Text style={{ fontSize: 13, fontWeight: '600', color: '#6366F1' }}>{formatINR(othersAllocated)}</Text>
           </View>
         )}
@@ -240,20 +241,20 @@ export default function StatsScreen() {
       </View>
 
       {/* Backup section */}
-      <View style={{ backgroundColor: '#fff', marginHorizontal: 16, marginBottom: 24, padding: 16, borderRadius: 12, borderBottomWidth: 1, borderColor: '#E5E7EB' }}>
-        <Text style={{ fontSize: 16, fontWeight: '700', color: '#111827', marginBottom: 12 }}>Bill Backup</Text>
+      <View style={{ backgroundColor: Kit.white, marginHorizontal: 16, marginBottom: 24, padding: 16, borderRadius: 12, borderBottomWidth: 1, borderColor: Kit.rule }}>
+        <Text style={{ fontSize: 16, fontWeight: '700', color: Kit.ink, marginBottom: 12 }}>Bill Backup</Text>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <Pressable
             onPress={handleExport}
-            style={{ flex: 1, backgroundColor: '#10B8A0', padding: 12, borderRadius: 8, alignItems: 'center' }}
+            style={{ flex: 1, backgroundColor: Kit.green, padding: 12, borderRadius: 8, alignItems: 'center' }}
           >
-            <Text style={{ color: '#fff', fontWeight: '700' }}>Export</Text>
+            <Text style={{ color: Kit.white, fontWeight: '700' }}>Export</Text>
           </Pressable>
           <Pressable
             onPress={handleImport}
-            style={{ flex: 1, backgroundColor: '#fff', padding: 12, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: '#10B8A0' }}
+            style={{ flex: 1, backgroundColor: Kit.white, padding: 12, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: Kit.green }}
           >
-            <Text style={{ color: '#10B8A0', fontWeight: '700' }}>Import</Text>
+            <Text style={{ color: Kit.green, fontWeight: '700' }}>Import</Text>
           </Pressable>
         </View>
       </View>

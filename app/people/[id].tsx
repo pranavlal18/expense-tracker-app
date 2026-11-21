@@ -29,11 +29,12 @@ import {
 } from '../../lib/statementService';
 import type { Loan, Person } from '../../types/expense';
 import type { CounterpartyRef, LedgerEntry, SettlementDirection } from '../../types/ledger';
+import { Kit } from '@/constants/KitTheme';
 
-const TEAL = '#10B8A0';
+const TEAL = Kit.green;
 const RED = '#EF4444';
-const GREY = '#6B7280';
-const LIGHT_BG = '#F3F4F6';
+const GREY = Kit.sub;
+const LIGHT_BG = Kit.field;
 
 export default function PersonDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -389,7 +390,7 @@ export default function PersonDetailsScreen() {
             <View style={styles.breakdownDivider} />
             <View style={styles.breakdownItem}>
               <Text style={styles.breakdownLabel}>Ledger Entries</Text>
-              <Text style={[styles.breakdownValue, { color: '#111827' }]}>
+              <Text style={[styles.breakdownValue, { color: Kit.ink }]}>
                 {personEntries.length} {personEntries.length === 1 ? 'entry' : 'entries'}
               </Text>
             </View>
@@ -777,13 +778,13 @@ export default function PersonDetailsScreen() {
                           ? '#ECFDF5'
                           : statementData.balanceDirection === 'PAYABLE'
                           ? '#FEF2F2'
-                          : '#F3F4F6',
+                          : Kit.field,
                       borderColor:
                         statementData.balanceDirection === 'RECEIVABLE'
                           ? '#A7F3D0'
                           : statementData.balanceDirection === 'PAYABLE'
                           ? '#FECACA'
-                          : '#E5E7EB',
+                          : Kit.rule,
                     },
                   ]}
                 >
@@ -910,7 +911,7 @@ export default function PersonDetailsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Kit.ground,
   },
   centerContainer: {
     flex: 1,
@@ -939,7 +940,7 @@ const styles = StyleSheet.create({
     padding: 20,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Kit.rule,
     marginBottom: 16,
   },
   avatarLarge: {
@@ -959,7 +960,7 @@ const styles = StyleSheet.create({
   profileName: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#111827',
+    color: Kit.ink,
   },
   badgeRow: {
     flexDirection: 'row',
@@ -987,7 +988,7 @@ const styles = StyleSheet.create({
     width: '100%',
     marginTop: 16,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: Kit.field,
     paddingTop: 12,
   },
   phoneRow: {
@@ -998,7 +999,7 @@ const styles = StyleSheet.create({
   phoneRaw: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#111827',
+    color: Kit.ink,
   },
   phoneLabel: {
     fontSize: 12,
@@ -1029,13 +1030,13 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Kit.rule,
     marginBottom: 16,
   },
   cardHeaderTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#111827',
+    color: Kit.ink,
     marginBottom: 12,
   },
   balanceHeroRow: {
@@ -1044,7 +1045,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Kit.field,
   },
   balanceHeroLabel: {
     fontSize: 14,
@@ -1066,7 +1067,7 @@ const styles = StyleSheet.create({
   },
   breakdownDivider: {
     width: 1,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: Kit.rule,
   },
   breakdownLabel: {
     fontSize: 12,
@@ -1083,7 +1084,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Kit.rule,
     marginBottom: 16,
   },
   emptySectionText: {
@@ -1096,12 +1097,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Kit.field,
   },
   transactionType: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#111827',
+    color: Kit.ink,
   },
   transactionDate: {
     fontSize: 12,
@@ -1173,12 +1174,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Kit.field,
   },
   ledgerTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#111827',
+    color: Kit.ink,
     marginTop: 2,
   },
   ledgerNote: {
@@ -1253,7 +1254,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#111827',
+    color: Kit.ink,
   },
   modalSubtitle: {
     fontSize: 13,
@@ -1282,11 +1283,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#F9FAFB',
+    borderColor: Kit.rule,
+    backgroundColor: Kit.ground,
   },
   directionChipActiveReceived: {
-    borderColor: '#10B8A0',
+    borderColor: Kit.green,
     backgroundColor: '#ECFDF5',
   },
   directionChipActiveSent: {
@@ -1299,18 +1300,18 @@ const styles = StyleSheet.create({
     color: GREY,
   },
   directionChipTextActive: {
-    color: '#111827',
+    color: Kit.ink,
     fontWeight: '700',
   },
   textInput: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Kit.ground,
     borderWidth: 1,
     borderColor: '#D1D5DB',
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 14,
-    color: '#111827',
+    color: Kit.ink,
   },
   modalBtnRow: {
     flexDirection: 'row',
@@ -1325,7 +1326,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   modalCancelBtn: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Kit.field,
   },
   modalCancelBtnText: {
     color: GREY,
@@ -1375,13 +1376,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Kit.rule,
     marginBottom: 12,
   },
   statementHeaderTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#111827',
+    color: Kit.ink,
   },
   statementHeaderSubtitle: {
     fontSize: 13,
@@ -1422,12 +1423,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Kit.field,
   },
   statementItemDesc: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#111827',
+    color: Kit.ink,
   },
   statementItemDate: {
     fontSize: 12,
@@ -1442,7 +1443,7 @@ const styles = StyleSheet.create({
   statementItemAmount: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#111827',
+    color: Kit.ink,
   },
   statementEmptyBox: {
     alignItems: 'center',

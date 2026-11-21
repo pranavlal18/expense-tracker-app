@@ -11,6 +11,7 @@ import { parseReceipt } from '../../lib/receiptParser';
 import { parseAddParams } from '../../lib/scanPrefill';
 import type { Expense } from '../../types/expense';
 import { useKeyboardAware } from '../../hooks/useKeyboardAware';
+import { Kit } from '@/constants/KitTheme';
 
 const TEAL = '#10B8A0';
 
@@ -264,7 +265,7 @@ export default function AddScreen() {
   return (
     <ScrollView
       ref={scrollViewRef}
-      style={{ flex: 1, backgroundColor: '#F2F4F7' }}
+      style={{ flex: 1, backgroundColor: Kit.ground }}
       contentContainerStyle={{ padding: 16, paddingBottom: bottomPadding }}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
@@ -278,16 +279,16 @@ export default function AddScreen() {
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#fff',
+          backgroundColor: Kit.white,
           borderWidth: 1,
-          borderColor: TEAL,
-          borderRadius: 10,
+          borderColor: Kit.green,
+          borderRadius: 16,
           paddingVertical: 12,
           marginBottom: scanning ? 8 : 12,
           opacity: scanning ? 0.6 : 1,
         }}
       >
-        <Text style={{ color: TEAL, fontSize: 15, fontWeight: '700' }}>Scan bill</Text>
+        <Text style={{ color: Kit.green, fontSize: 15, fontWeight: '700' }}>Scan bill</Text>
       </Pressable>
       {scanning && (
         <View

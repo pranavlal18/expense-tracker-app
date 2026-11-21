@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Animated, View, type ColorValue } from 'react-native';
+import { Kit } from '@/constants/KitTheme';
+import { KitGear } from '@/components/kit/KitGear';
 
 const TEAL = '#10B8A0';
 const GREY = '#9CA3AF';
@@ -12,7 +14,7 @@ function TabIcon({ name, label, focused, color }: { name: keyof typeof Ionicons.
 
   useEffect(() => {
     Animated.spring(scale, { toValue: 1, damping: 15, stiffness: 200, useNativeDriver: true }).start();
-    Animated.timing(labelOpacity, { toValue: 0, duration: 150, useNativeDriver: true }).start();
+    Animated.timing(labelOpacity, { toValue: 1, duration: 150, useNativeDriver: true }).start();
   }, [focused, scale, labelOpacity]);
 
   return (
@@ -42,21 +44,21 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: TEAL },
-        headerTintColor: '#fff',
+        headerStyle: { backgroundColor: Kit.green },
+        headerTintColor: Kit.white,
+        headerRight: () => <KitGear />,
         tabBarShowLabel: false,
         tabBarActiveTintColor: TEAL,
-        tabBarInactiveTintColor: GREY,
+        tabBarInactiveTintColor: Kit.ink,
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          height: 56,
-          backgroundColor: '#fff',
-          borderTopWidth: 1,
-          borderTopColor: '#E5E7EB',
+          height: 62,
+          backgroundColor: Kit.pill,
+          borderTopWidth: 0,
           elevation: 0,
           shadowOpacity: 0,
         },
-        tabBarItemStyle: { paddingVertical: 8 },
+        tabBarItemStyle: { paddingVertical: 6 },
       }}
     >
       <Tabs.Screen
