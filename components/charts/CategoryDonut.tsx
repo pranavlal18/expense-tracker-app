@@ -2,6 +2,7 @@ import React, { memo, useMemo } from 'react';
 import { View, Text, useWindowDimensions } from 'react-native';
 import { PieChart, type pieDataItem } from 'react-native-gifted-charts';
 import { formatINR } from '@/lib/currency';
+import { useKit } from '@/context/ThemeContext';
 
 export const COLOR_PALETTE = [
   '#10B8A0',
@@ -19,6 +20,7 @@ export interface CategoryDonutProps {
 }
 
 function CategoryDonut({ data, cardWidth }: CategoryDonutProps) {
+  const { tokens: t } = useKit();
   const { width: windowWidth } = useWindowDimensions();
   const availableWidth = cardWidth ?? Math.max(260, windowWidth - 64);
   const radius = Math.min(100, Math.max(75, Math.floor(availableWidth * 0.28)));
@@ -48,31 +50,31 @@ function CategoryDonut({ data, cardWidth }: CategoryDonutProps) {
   if (entries.length === 0 || total === 0) {
     return (
       <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 16 }}>
-        <Text style={{ fontSize: 14, color: '#6B7280' }}>No expense data</Text>
+        <Text style={{ fontSize: 14, color: t.sub }}>No expense data</Text>
       </View>
     );
   }
 
   const renderCenterLabel = () => (
     <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontSize: 12, color: '#6B7280' }}>Total</Text>
-      <Text style={{ fontSize: radius < 90 ? 15 : 18, fontWeight: '800', color: '#111827' }}>
+      <Text style={{ fontSize: 12, color: t.sub }}>Total</Text>
+      <Text style={{ fontSize: radius < 90 ? 15 : 18, fontWeight: '800', color: t.text }}>
         {formatINR(total)}
       </Text>
     </View>
   );
 
   return (
-    <View style={{ backgroundColor: '#fff', width: '100%', overflow: 'hidden' }}>
+    <View style={{ backgroundColor: t.surface, width: '100%', overflow: 'hidden' }}>
       <View style={{ alignItems: 'center', justifyContent: 'center' }}>
         <PieChart
           data={pieData}
           donut
           radius={radius}
           innerRadius={innerRadius}
-          innerCircleColor="#fff"
+          innerCircleColor={t.surface}
           showText
-          textColor="#fff"
+          textColor={t.text}
           textSize={radius < 90 ? 10 : 11}
           fontWeight="600"
           centerLabelComponent={renderCenterLabel}
@@ -108,9 +110,9 @@ function CategoryDonut({ data, cardWidth }: CategoryDonutProps) {
                   backgroundColor: color,
                 }}
               />
-              <Text style={{ fontSize: 12, color: '#6B7280' }}>
+              <Text style={{ fontSize: 12, color: t.sub }}>
                 {category}{' '}
-                <Text style={{ fontWeight: '600', color: '#111827' }}>
+                <Text style={{ fontWeight: '600', color: t.text }}>
                   {formatINR(value)}
                 </Text>
               </Text>

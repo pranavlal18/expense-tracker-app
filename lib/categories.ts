@@ -1,4 +1,4 @@
-export const DEFAULT_CATEGORIES = ['Food','Transport','Shopping','Bills','Health','Loan Repayment','Other'];
+export const DEFAULT_CATEGORIES = ['Food','Transport','Shopping','Bills','Health','Entertainment','Loan Repayment','Other'];
 
 export const MAX_CATEGORY_LENGTH = 30;
 

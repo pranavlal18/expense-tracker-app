@@ -1,11 +1,13 @@
 import React, { memo, useMemo } from 'react';
 import { View, Text, useWindowDimensions } from 'react-native';
 import { BarChart } from 'react-native-gifted-charts';
+import { useKit } from '@/context/ThemeContext';
 
 type DailyData = { day: number; total: number; dayKey: string };
 type Props = { data: DailyData[]; average: number; cardWidth?: number };
 
 function DailyBarChart({ data, average, cardWidth }: Props) {
+  const { tokens: t } = useKit();
   const { width: windowWidth } = useWindowDimensions();
   const availableWidth = cardWidth ?? Math.max(260, windowWidth - 64);
   const yAxisLabelWidth = 32;
@@ -24,14 +26,14 @@ function DailyBarChart({ data, average, cardWidth }: Props) {
     return data.map(({ day, total }) => ({
       value: total,
       label: showLabel.has(day) ? String(day) : '',
-      frontColor: total > average * 1.5 ? '#EF4444' : '#10B8A0',
+      frontColor: total > average * 1.5 ? t.danger : t.accent,
       barBorderTopLeftRadius: 3,
       barBorderTopRightRadius: 3,
     }));
   }, [data, average]);
 
   if (data.length === 0) {
-    return <Text style={{ fontSize: 14, color: '#6B7280' }}>No data</Text>;
+    return <Text style={{ fontSize: 14, color: t.sub }}>No data</Text>;
   }
 
   const maxVal = Math.max(...data.map((d) => d.total), 1);
@@ -52,8 +54,8 @@ function DailyBarChart({ data, average, cardWidth }: Props) {
         noOfSections={4}
         maxValue={niceMax}
         disableScroll
-        yAxisTextStyle={{ color: '#9CA3AF', fontSize: 10 }}
-        xAxisLabelTextStyle={{ color: '#9CA3AF', fontSize: 9 }}
+        yAxisTextStyle={{ color: t.dim, fontSize: 10 }}
+        xAxisLabelTextStyle={{ color: t.dim, fontSize: 9 }}
         formatYLabel={(v: string) => {
           const n = Number(v);
           return n >= 1000 ? `${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}k` : v;
@@ -67,9 +69,9 @@ function DailyBarChart({ data, average, cardWidth }: Props) {
           thickness: 1.5,
         }}
         hideRules={false}
-        rulesColor="#F3F4F6"
+        rulesColor={t.rule}
         yAxisColor="transparent"
-        xAxisColor="#E5E7EB"
+        xAxisColor={t.rule}
         isAnimated
         animationDuration={600}
       />
@@ -77,7 +79,7 @@ function DailyBarChart({ data, average, cardWidth }: Props) {
         <View style={{ width: 16, height: 2, backgroundColor: '#F59E0B' }} />
         <Text style={{ fontSize: 10, color: '#F59E0B' }}>Avg/day</Text>
         <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: '#EF4444', marginLeft: 12 }} />
-        <Text style={{ fontSize: 10, color: '#6B7280' }}>&gt;1.5× avg</Text>
+        <Text style={{ fontSize: 10, color: t.sub }}>&gt;1.5× avg</Text>
       </View>
     </View>
   );

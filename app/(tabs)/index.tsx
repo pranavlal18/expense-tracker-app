@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, Text, View, Pressable } from 'react-native';
 import { useExpenses } from '../../context/ExpensesContext';
-import { getMonthlyTotal, groupByCategory } from '../../lib/expenses';
+import { groupByCategory } from '../../lib/expenses';
+import { toTodayLocalKey } from '../../lib/month';
+import { filterByPeriod, type Period } from '../../lib/period';
 import { formatINR } from '../../lib/currency';
 import { ExpenseItem } from '../../components/ExpenseItem';
 import { MonthPicker, toMonthKey } from '../../components/MonthPicker';
@@ -14,9 +16,10 @@ export default function Expenses(){
   const { tokens: t } = useKit();
   const { expenses, loans } = useExpenses();
   const [month,setMonth]=useState(()=>toMonthKey(new Date()));
-  const [period,setPeriod]=useState<'Daily'|'Weekly'|'Monthly'>('Monthly');
-  const list = useMemo(()=>expenses.filter(e=>e.date.startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date)),[expenses,month]);
-  const total = getMonthlyTotal(expenses,month);
+  const [period,setPeriod]=useState<Period>('Monthly');
+  const todayKey = toTodayLocalKey();
+  const list = useMemo(()=>filterByPeriod(expenses,period,todayKey,month),[expenses,period,todayKey,month]);
+  const total = useMemo(()=>list.reduce((s,e)=>s+e.amount,0),[list]);
   const byCategory = useMemo(()=>groupByCategory(list),[list]);
   const topCategory = Object.entries(byCategory).sort((a,b)=>b[1]-a[1])[0];
   const pending = loans.filter(l=>l.status==='pending');
@@ -28,7 +31,7 @@ export default function Expenses(){
       <Text style={{color:t.white,fontSize:12,opacity:0.9}}>{greetingForHour(new Date().getHours())}</Text>
       <Text style={{color:t.white,fontSize:12,marginTop:16,opacity:0.9}}>{month}</Text>
       <Text style={{color:t.white,fontSize:28,fontWeight:'800'}}>{formatINR(total)}</Text>
-      <Text style={{color:t.white,fontSize:11,opacity:0.9}}>Total spent this month</Text>
+      <Text style={{color:t.white,fontSize:11,opacity:0.9}}>Total spent {period.toLowerCase()}</Text>
     </View>
     <View style={{backgroundColor:t.ground,borderTopLeftRadius:32,borderTopRightRadius:32,marginTop:-18,paddingTop:18,paddingHorizontal:16,paddingBottom:24}}>
       <View style={{flexDirection:'row',gap:12}}>
@@ -52,7 +55,7 @@ export default function Expenses(){
       </View>
       <MonthPicker value={month} onChange={setMonth} />
       <Text style={{fontSize:14,fontWeight:'700',color:t.ink,marginBottom:8}}>{month}</Text>
-      {list.length===0?<EmptyState title="No expenses this month" cta="Tap Add to create bill item" />:<View style={{backgroundColor:t.white,borderRadius:16,overflow:'hidden'}}>{list.map(item=><ExpenseItem key={item.id} {...item} />)}</View>}
+      {list.length===0?<EmptyState title={`No expenses ${period.toLowerCase()}`} cta="Tap Add to create bill item" />:<View style={{backgroundColor:t.white,borderRadius:16,overflow:'hidden'}}>{list.map(item=><ExpenseItem key={item.id} {...item} />)}</View>}
     </View>
   </ScrollView>;
 }

@@ -486,7 +486,7 @@ export default function PeopleScreen() {
 
         <View style={styles.actionsRow}>
           <Pressable
-            style={[styles.actionBtn, { backgroundColor: '#fff', borderColor: TEAL, borderWidth: 1 }]}
+            style={[styles.actionBtn, { backgroundColor: 't.surface', borderColor: TEAL, borderWidth: 1 }]}
             onPress={handleOpenContacts}
           >
             <Ionicons name="call-outline" size={16} color={TEAL} style={{ marginRight: 6 }} />
@@ -497,8 +497,8 @@ export default function PeopleScreen() {
             style={[styles.actionBtn, { backgroundColor: TEAL }]}
             onPress={() => setShowAddModal(true)}
           >
-            <Ionicons name="person-add" size={16} color="#fff" style={{ marginRight: 6 }} />
-            <Text style={[styles.actionBtnText, { color: '#fff' }]}>Add Person</Text>
+            <Ionicons name="person-add" size={16} color="t.surface" style={{ marginRight: 6 }} />
+            <Text style={[styles.actionBtnText, { color: 't.surface' }]}>Add Person</Text>
           </Pressable>
         </View>
       </View>
@@ -534,7 +534,7 @@ export default function PeopleScreen() {
                   style={[styles.actionBtn, { backgroundColor: TEAL, paddingHorizontal: 16 }]}
                   onPress={() => setShowAddModal(true)}
                 >
-                  <Text style={{ color: '#fff', fontWeight: '700' }}>Add Manually</Text>
+                  <Text style={{ color: 't.surface', fontWeight: '700' }}>Add Manually</Text>
                 </Pressable>
                 <Pressable
                   style={[styles.actionBtn, { borderColor: TEAL, borderWidth: 1, paddingHorizontal: 16 }]}
@@ -723,7 +723,7 @@ export default function PeopleScreen() {
         transparent={false}
         onRequestClose={() => setShowContactsModal(false)}
       >
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: 't.surface' }}>
           <View style={styles.contactsHeader}>
             <Pressable onPress={() => setShowContactsModal(false)} style={{ padding: 4 }}>
               <Ionicons name="arrow-back" size={24} color="#111827" />
@@ -796,7 +796,7 @@ function makeStyles(t: KitTokens) {
     backgroundColor: t.ground,
   },
   headerBar: {
-    backgroundColor: '#fff',
+    backgroundColor: 't.surface',
     padding: 16,
     borderBottomWidth: 1,
     borderBottomColor: t.rule,
@@ -849,7 +849,7 @@ function makeStyles(t: KitTokens) {
   emptyTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#374151',
+    color: 't.text',
     marginTop: 12,
     textAlign: 'center',
   },
@@ -863,7 +863,7 @@ function makeStyles(t: KitTokens) {
   personCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: 't.surface',
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
@@ -898,7 +898,7 @@ function makeStyles(t: KitTokens) {
   },
   personNoPhone: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: 't.dim',
     marginTop: 2,
     fontStyle: 'italic',
   },
@@ -923,7 +923,7 @@ function makeStyles(t: KitTokens) {
     padding: 20,
   },
   modalCard: {
-    backgroundColor: '#fff',
+    backgroundColor: 't.surface',
     borderRadius: 16,
     padding: 20,
     shadowColor: '#000',
@@ -949,7 +949,7 @@ function makeStyles(t: KitTokens) {
   inputLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#374151',
+    color: 't.text',
     marginBottom: 6,
   },
   textInput: {
@@ -1013,7 +1013,7 @@ function makeStyles(t: KitTokens) {
   saveBtnText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#fff',
+    color: 't.surface',
   },
   contactsHeader: {
     flexDirection: 'row',
@@ -1093,7 +1093,7 @@ function makeStyles(t: KitTokens) {
     marginTop: 2,
   },
   reviewCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 't.surface',
     borderRadius: 10,
     padding: 12,
     marginBottom: 10,
@@ -1183,7 +1183,7 @@ function makeStyles(t: KitTokens) {
     alignItems: 'center',
   },
   confirmBtnText: {
-    color: '#FFFFFF',
+    color: 't.surface',
     fontSize: 13,
     fontWeight: '700',
   },

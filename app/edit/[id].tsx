@@ -8,8 +8,10 @@ import { EmptyState } from '../../components/EmptyState';
 import { voidSharedExpenseSplit } from '../../lib/sharedExpenseService';
 import type { Expense } from '../../types/expense';
 import { useKeyboardAware } from '../../hooks/useKeyboardAware';
+import { useKit } from '@/context/ThemeContext';
 
 export default function EditExpenseScreen() {
+  const { tokens: t } = useKit();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const scrollViewRef = useRef<ScrollView>(null);
   const { bottomPadding } = useKeyboardAware({ basePadding: 40, extraPadding: 60 });
@@ -51,7 +53,7 @@ export default function EditExpenseScreen() {
   if (!loaded) {
     return (
       <>
-        <Stack.Screen options={{ title: 'Edit Expense' }} />
+        <Stack.Screen options={{ title: 'Edit Expense', headerStyle: { backgroundColor: t.head }, headerTintColor: t.text }} />
         <EmptyState title="Loading…" cta="Please wait" />
       </>
     );
@@ -60,7 +62,7 @@ export default function EditExpenseScreen() {
   if (!expense) {
     return (
       <>
-        <Stack.Screen options={{ title: 'Edit Expense' }} />
+        <Stack.Screen options={{ title: 'Edit Expense', headerStyle: { backgroundColor: t.head }, headerTintColor: t.text }} />
         <EmptyState title="Expense not found" cta="Go back and try again" />
       </>
     );
@@ -125,10 +127,10 @@ export default function EditExpenseScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Edit Expense' }} />
+      <Stack.Screen options={{ title: 'Edit Expense', headerStyle: { backgroundColor: t.head }, headerTintColor: t.text }} />
       <ScrollView
         ref={scrollViewRef}
-        style={{ flex: 1, backgroundColor: '#F2F4F7' }}
+        style={{ flex: 1, backgroundColor: t.ground }}
         contentContainerStyle={{ padding: 16, paddingBottom: bottomPadding, gap: 16 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -146,9 +148,9 @@ export default function EditExpenseScreen() {
         <Pressable
           onPress={handleDelete}
           accessibilityRole="button"
-          style={{ backgroundColor: '#fff', borderRadius: 8, padding: 14, alignItems: 'center', borderWidth: 1, borderColor: '#FECACA' }}
+          style={{ backgroundColor: t.surface, borderRadius: 8, padding: 14, alignItems: 'center', borderWidth: 1, borderColor: t.danger }}
         >
-          <Text style={{ color: '#DC2626', fontSize: 16, fontWeight: '700' }}>Delete Expense</Text>
+          <Text style={{ color: t.danger, fontSize: 16, fontWeight: '700' }}>Delete Expense</Text>
         </Pressable>
       </ScrollView>
     </>

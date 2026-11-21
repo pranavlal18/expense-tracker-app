@@ -180,8 +180,8 @@ test('detectCategory maps keywords onto the default categories', () => {
   expect(detectCategory('UBER TRIP INVOICE', DEFAULT_CATEGORIES)).toBe('Transport');
   expect(detectCategory('AIRTel postpaid recharge', DEFAULT_CATEGORIES)).toBe('Bills');
   expect(detectCategory('PVR Cinemas ticket', ['Entertainment', 'Other'])).toBe('Entertainment');
-  // Entertainment is not one of the default categories, so it falls back.
-  expect(detectCategory('PVR Cinemas ticket', DEFAULT_CATEGORIES)).toBe('Other');
+  // Entertainment is a default category, so cinema receipts are recognised.
+  expect(detectCategory('PVR Cinemas ticket', DEFAULT_CATEGORIES)).toBe('Entertainment');
   expect(detectCategory('random line', DEFAULT_CATEGORIES)).toBe('Other');
 });
 

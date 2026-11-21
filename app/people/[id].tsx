@@ -405,7 +405,7 @@ export default function PersonDetailsScreen() {
             <Ionicons
               name={netMinor > 0 ? 'arrow-down-circle' : 'arrow-up-circle'}
               size={18}
-              color="#fff"
+              color="t.surface"
               style={{ marginRight: 6 }}
             />
             <Text style={styles.recordSettlementBtnText}>
@@ -687,7 +687,7 @@ export default function PersonDetailsScreen() {
                   value={settleAmount}
                   onChangeText={setSettleAmount}
                   placeholder="0.00"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="t.dim"
                 />
               </View>
 
@@ -699,7 +699,7 @@ export default function PersonDetailsScreen() {
                   value={settleDate}
                   onChangeText={setSettleDate}
                   placeholder="YYYY-MM-DD"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="t.dim"
                 />
               </View>
 
@@ -711,7 +711,7 @@ export default function PersonDetailsScreen() {
                   value={settleNote}
                   onChangeText={setSettleNote}
                   placeholder="e.g. Paid via UPI"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="t.dim"
                 />
               </View>
 
@@ -731,7 +731,7 @@ export default function PersonDetailsScreen() {
                   disabled={isSubmittingSettle}
                 >
                   {isSubmittingSettle ? (
-                    <ActivityIndicator size="small" color="#fff" />
+                    <ActivityIndicator size="small" color="t.surface" />
                   ) : (
                     <Text style={styles.modalSubmitBtnText}>Record Settlement</Text>
                   )}
@@ -802,7 +802,7 @@ export default function PersonDetailsScreen() {
                               ? '#065F46'
                               : statementData.balanceDirection === 'PAYABLE'
                               ? '#991B1B'
-                              : '#374151',
+                              : 't.text',
                         },
                       ]}
                     >
@@ -891,13 +891,13 @@ export default function PersonDetailsScreen() {
                 disabled={isSharingPdf}
               >
                 {isSharingPdf ? (
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color="t.surface" />
                 ) : (
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Ionicons
                       name="share-outline"
                       size={18}
-                      color="#fff"
+                      color="t.surface"
                       style={{ marginRight: 6 }}
                     />
                     <Text style={styles.modalSubmitBtnText}>Share PDF</Text>
@@ -938,11 +938,11 @@ function makeStyles(t: KitTokens) {
     borderRadius: 8,
   },
   backBtnText: {
-    color: '#fff',
+    color: 't.surface',
     fontWeight: '700',
   },
   profileCard: {
-    backgroundColor: '#fff',
+    backgroundColor: 't.surface',
     borderRadius: 16,
     padding: 20,
     alignItems: 'center',
@@ -989,7 +989,7 @@ function makeStyles(t: KitTokens) {
   },
   dateText: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: 't.dim',
   },
   phoneList: {
     width: '100%',
@@ -1028,12 +1028,12 @@ function makeStyles(t: KitTokens) {
   },
   noPhoneText: {
     fontSize: 13,
-    color: '#9CA3AF',
+    color: 't.dim',
     marginTop: 12,
     fontStyle: 'italic',
   },
   balanceCard: {
-    backgroundColor: '#fff',
+    backgroundColor: 't.surface',
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
@@ -1087,7 +1087,7 @@ function makeStyles(t: KitTokens) {
     fontVariant: ['tabular-nums'],
   },
   sectionCard: {
-    backgroundColor: '#fff',
+    backgroundColor: 't.surface',
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
@@ -1129,7 +1129,7 @@ function makeStyles(t: KitTokens) {
     borderRadius: 6,
   },
   settleBtnText: {
-    color: '#fff',
+    color: 't.surface',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1172,7 +1172,7 @@ function makeStyles(t: KitTokens) {
     borderRadius: 6,
   },
   reactivateBtnText: {
-    color: '#fff',
+    color: 't.surface',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1229,7 +1229,7 @@ function makeStyles(t: KitTokens) {
     marginTop: 14,
   },
   recordSettlementBtnText: {
-    color: '#fff',
+    color: 't.surface',
     fontWeight: '700',
     fontSize: 14,
   },
@@ -1241,7 +1241,7 @@ function makeStyles(t: KitTokens) {
     padding: 20,
   },
   modalCard: {
-    backgroundColor: '#fff',
+    backgroundColor: 't.surface',
     borderRadius: 16,
     padding: 20,
     width: '100%',
@@ -1274,7 +1274,7 @@ function makeStyles(t: KitTokens) {
   inputLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#374151',
+    color: 't.text',
     marginBottom: 6,
   },
   directionToggleRow: {
@@ -1344,7 +1344,7 @@ function makeStyles(t: KitTokens) {
     backgroundColor: TEAL,
   },
   modalSubmitBtnText: {
-    color: '#fff',
+    color: 't.surface',
     fontWeight: '700',
     fontSize: 14,
   },
@@ -1352,7 +1352,7 @@ function makeStyles(t: KitTokens) {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: 't.surface',
     borderWidth: 1,
     borderColor: TEAL,
     paddingVertical: 12,
@@ -1371,7 +1371,7 @@ function makeStyles(t: KitTokens) {
     padding: 16,
   },
   statementModalCard: {
-    backgroundColor: '#fff',
+    backgroundColor: 't.surface',
     borderRadius: 16,
     padding: 20,
     maxHeight: '90%',
@@ -1422,7 +1422,7 @@ function makeStyles(t: KitTokens) {
   statementSectionTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#374151',
+    color: 't.text',
     marginBottom: 10,
   },
   statementItemRow: {
@@ -1465,7 +1465,7 @@ function makeStyles(t: KitTokens) {
   statementFooterNote: {
     textAlign: 'center',
     fontSize: 12,
-    color: '#9CA3AF',
+    color: 't.dim',
     marginTop: 20,
     marginBottom: 8,
   },

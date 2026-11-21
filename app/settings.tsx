@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useExpenses } from '@/context/ExpensesContext';
 import { useKit } from '@/context/ThemeContext';
@@ -61,11 +62,33 @@ export default function SettingsScreen() {
         </View>
       </View>
 
-      <Text style={{ fontSize: 14, fontWeight: '700', color: t.ink, marginHorizontal: 20, marginTop: 12, marginBottom: 8 }}>Data</Text>
+      <Pressable
+        onPress={() => router.push('/people' as never)}
+        accessibilityLabel="People Directory"
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          backgroundColor: t.surface,
+          borderRadius: 16,
+          marginHorizontal: 16,
+          marginTop: 8,
+          padding: 16,
+          borderWidth: 1,
+          borderColor: t.rule,
+        }}
+      >
+        <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: t.field, alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
+          <Ionicons name="people-outline" size={22} color={t.accent} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 15, fontWeight: '700', color: t.text }}>People Directory</Text>
+          <Text style={{ fontSize: 12, color: t.sub, marginTop: 3 }}>Manage contacts & balances</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={t.dim} />
+      </Pressable>
+
+      <Text style={{ fontSize: 14, fontWeight: '700', color: t.ink, marginHorizontal: 20, marginTop: 20, marginBottom: 8 }}>Data</Text>
       <View style={{ backgroundColor: t.surface, borderRadius: kitRadius.card, marginHorizontal: 16 }}>
-        <Pressable onPress={() => router.push('/people' as never)} style={{ padding: 16, borderBottomWidth: 1, borderBottomColor: t.rule }}>
-          <Text style={{ fontSize: 14, color: t.ink }}>People Directory</Text>
-        </Pressable>
         <Pressable onPress={() => setShowCategories(v => !v)} style={{ padding: 16, borderBottomWidth: 1, borderBottomColor: t.rule }}>
           <Text style={{ fontSize: 14, color: t.ink }}>Categories</Text>
           {showCategories ? (

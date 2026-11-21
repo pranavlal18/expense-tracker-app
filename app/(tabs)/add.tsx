@@ -297,7 +297,7 @@ export default function AddScreen() {
           style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}
         >
           <ActivityIndicator color={TEAL} />
-          <Text style={{ color: '#374151', fontSize: 13 }}>Reading bill…</Text>
+          <Text style={{ color: t.sub, fontSize: 13 }}>Reading bill…</Text>
         </View>
       )}
       <ExpenseForm

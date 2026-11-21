@@ -2,6 +2,7 @@ import React, { memo } from 'react';
 import { View, Text } from 'react-native';
 import type { Expense } from '@/types/expense';
 import { formatINR } from '@/lib/currency';
+import { useKit } from '@/context/ThemeContext';
 
 export const CATEGORY_COLORS: Record<string, string> = {
   Food: '#10B8A0',
@@ -24,8 +25,9 @@ type Props = {
 };
 
 function TopExpensesList({ expenses }: Props) {
+  const { tokens: t } = useKit();
   if (!expenses || expenses.length === 0) {
-    return <Text style={{ fontSize: 14, color: '#6B7280' }}>No expenses this month</Text>;
+    return <Text style={{ fontSize: 14, color: t.sub }}>No expenses this month</Text>;
   }
 
   const items = expenses.slice(0, 5);
@@ -51,7 +53,7 @@ function TopExpensesList({ expenses }: Props) {
               gap: 10,
               paddingVertical: 8,
               borderBottomWidth: i < items.length - 1 ? 1 : 0,
-              borderColor: '#F3F4F6',
+              borderColor: t.rule,
             }}
           >
             <View
@@ -59,7 +61,7 @@ function TopExpensesList({ expenses }: Props) {
                 width: 22,
                 height: 22,
                 borderRadius: 11,
-                backgroundColor: '#D1FAE5',
+                backgroundColor: t.field,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -74,7 +76,7 @@ function TopExpensesList({ expenses }: Props) {
                   style={{
                     fontSize: 13,
                     fontWeight: '600',
-                    color: hasNote ? '#111827' : '#6B7280',
+                    color: hasNote ? t.text : t.sub,
                     flex: 1,
                     marginRight: 8,
                   }}
@@ -82,11 +84,11 @@ function TopExpensesList({ expenses }: Props) {
                   {noteText}
                 </Text>
                 <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#111827' }}>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: t.text }}>
                     {formatINR(personalAmount)}
                   </Text>
                   {isShared && (
-                    <Text style={{ fontSize: 10, color: '#6B7280' }}>
+                    <Text style={{ fontSize: 10, color: t.sub }}>
                       Bill: {formatINR(originalAmount)}
                     </Text>
                   )}
@@ -95,7 +97,7 @@ function TopExpensesList({ expenses }: Props) {
               <Text style={{ fontSize: 11, fontWeight: '600', color: categoryColor, marginBottom: 4 }}>
                 {exp.category}
               </Text>
-              <View style={{ height: 6, backgroundColor: '#E5E7EB', borderRadius: 3, overflow: 'hidden' }}>
+              <View style={{ height: 6, backgroundColor: t.rule, borderRadius: 3, overflow: 'hidden' }}>
                 <View
                   style={{
                     height: 6,

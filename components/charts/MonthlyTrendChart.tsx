@@ -1,6 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import { View, Text, useWindowDimensions } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
+import { useKit } from '@/context/ThemeContext';
 import { formatINR } from '@/lib/currency';
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -9,6 +10,7 @@ type MonthData = { month: string; total: number };
 type Props = { data: MonthData[]; activeMonth: string; cardWidth?: number };
 
 function MonthlyTrendChart({ data, activeMonth, cardWidth }: Props) {
+  const { tokens: t } = useKit();
   const { width: windowWidth } = useWindowDimensions();
   const availableWidth = cardWidth ?? Math.max(260, windowWidth - 64);
   const yAxisLabelWidth = 32;
@@ -26,7 +28,7 @@ function MonthlyTrendChart({ data, activeMonth, cardWidth }: Props) {
         return {
           value: total,
           label: MONTH_NAMES[monthIdx] ?? month.slice(5),
-          dataPointColor: isActive ? '#10B8A0' : '#fff',
+          dataPointColor: isActive ? t.accent : t.text,
           dataPointRadius: isActive ? 6 : 4,
           customDataPoint: isActive
             ? () => (
@@ -38,7 +40,7 @@ function MonthlyTrendChart({ data, activeMonth, cardWidth }: Props) {
                       borderRadius: 6,
                       backgroundColor: '#10B8A0',
                       borderWidth: 2,
-                      borderColor: '#fff',
+                      borderColor: t.text,
                     }}
                   />
                 </View>
@@ -54,7 +56,7 @@ function MonthlyTrendChart({ data, activeMonth, cardWidth }: Props) {
   );
 
   if (data.length === 0) {
-    return <Text style={{ fontSize: 14, color: '#6B7280' }}>No data</Text>;
+    return <Text style={{ fontSize: 14, color: t.sub }}>No data</Text>;
   }
 
   const values = data.map((d) => d.total);
@@ -75,7 +77,7 @@ function MonthlyTrendChart({ data, activeMonth, cardWidth }: Props) {
         disableScroll
         curved
         areaChart
-        color="#10B8A0"
+        color={t.accent}
         thickness={2.5}
         startFillColor="rgba(16,184,160,0.2)"
         endFillColor="rgba(16,184,160,0.02)"
@@ -83,17 +85,17 @@ function MonthlyTrendChart({ data, activeMonth, cardWidth }: Props) {
         endOpacity={0.02}
         noOfSections={3}
         maxValue={niceMax}
-        yAxisTextStyle={{ color: '#9CA3AF', fontSize: 10 }}
-        xAxisLabelTextStyle={{ color: '#9CA3AF', fontSize: 10 }}
+        yAxisTextStyle={{ color: t.dim, fontSize: 10 }}
+        xAxisLabelTextStyle={{ color: t.dim, fontSize: 10 }}
         formatYLabel={(v: string) => {
           const n = Number(v);
           return n >= 1000 ? `${Math.round(n / 1000)}k` : v;
         }}
         hideRules={false}
-        rulesColor="#F3F4F6"
+        rulesColor={t.rule}
         yAxisColor="transparent"
-        xAxisColor="#E5E7EB"
-        dataPointsColor="#10B8A0"
+        xAxisColor={t.rule}
+        dataPointsColor={t.accent}
         isAnimated
         animationDuration={600}
       />

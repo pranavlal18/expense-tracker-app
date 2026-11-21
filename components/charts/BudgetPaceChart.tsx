@@ -1,11 +1,13 @@
 import React, { memo, useMemo } from 'react';
 import { View, Text, useWindowDimensions } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
+import { useKit } from '@/context/ThemeContext';
 
 type PaceData = { day: number; cumulative: number; pace: number };
 type Props = { data: PaceData[]; monthTotal: number; cardWidth?: number };
 
 function BudgetPaceChart({ data, monthTotal, cardWidth }: Props) {
+  const { tokens: t } = useKit();
   const { width: windowWidth } = useWindowDimensions();
   const availableWidth = cardWidth ?? Math.max(260, windowWidth - 64);
   const yAxisLabelWidth = 32;
@@ -39,7 +41,7 @@ function BudgetPaceChart({ data, monthTotal, cardWidth }: Props) {
   );
 
   if (data.length === 0) {
-    return <Text style={{ fontSize: 14, color: '#6B7280' }}>No data</Text>;
+    return <Text style={{ fontSize: 14, color: t.sub }}>No data</Text>;
   }
 
   const maxCumulative = data[data.length - 1]?.cumulative ?? 0;
@@ -61,8 +63,8 @@ function BudgetPaceChart({ data, monthTotal, cardWidth }: Props) {
         disableScroll
         areaChart
         areaChart2={false}
-        color1="#10B8A0"
-        color2="#9CA3AF"
+        color1={t.accent}
+        color2={t.dim}
         thickness1={2.5}
         thickness2={1.5}
         strokeDashArray2={[4, 4]}
@@ -76,33 +78,33 @@ function BudgetPaceChart({ data, monthTotal, cardWidth }: Props) {
         hideDataPoints2
         noOfSections={3}
         maxValue={niceMax}
-        yAxisTextStyle={{ color: '#9CA3AF', fontSize: 10 }}
-        xAxisLabelTextStyle={{ color: '#9CA3AF', fontSize: 10 }}
+        yAxisTextStyle={{ color: t.dim, fontSize: 10 }}
+        xAxisLabelTextStyle={{ color: t.dim, fontSize: 10 }}
         formatYLabel={(v: string) => {
           const n = Number(v);
           return n >= 1000 ? `${Math.round(n / 1000)}k` : v;
         }}
         hideRules={false}
-        rulesColor="#F3F4F6"
+        rulesColor={t.rule}
         yAxisColor="transparent"
-        xAxisColor="#E5E7EB"
+        xAxisColor={t.rule}
         isAnimated
         animationDuration={600}
       />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
         <View style={{ width: 16, height: 3, backgroundColor: '#10B8A0', borderRadius: 1 }} />
-        <Text style={{ fontSize: 10, color: '#6B7280' }}>Actual</Text>
+        <Text style={{ fontSize: 10, color: t.sub }}>Actual</Text>
         <View
           style={{
             width: 16,
             height: 0,
             borderTopWidth: 1.5,
             borderStyle: 'dashed',
-            borderColor: '#9CA3AF',
+            borderColor: t.dim,
             marginLeft: 8,
           }}
         />
-        <Text style={{ fontSize: 10, color: '#6B7280' }}>Even pace</Text>
+        <Text style={{ fontSize: 10, color: t.sub }}>Even pace</Text>
       </View>
     </View>
   );
