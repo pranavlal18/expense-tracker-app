@@ -12,6 +12,7 @@ export type StatementItem = {
   id: string;
   sourceType: 'loan' | 'shared_expense';
   description: string;
+  category: string;
   date: string;
   amountMinor: number;
   amountRupees: number;
@@ -64,6 +65,7 @@ export function generateStatementData(params: {
 
   for (const o of activeObligations) {
     let description = 'Expense obligation';
+    let category = 'Other';
     let date = '';
     const itemDirection: 'receivable' | 'payable' =
       o.direction === 'counterparty_owes_user' ? 'receivable' : 'payable';
@@ -74,6 +76,7 @@ export function generateStatementData(params: {
         const exp = expenses.find((e) => e.id === se.expenseId);
         if (exp) {
           description = exp.note?.trim() || exp.category || 'Shared Expense';
+          category = exp.category || 'Other';
           date = exp.date ? exp.date.slice(0, 10) : '';
         } else {
           description = 'Shared Expense';
@@ -88,6 +91,7 @@ export function generateStatementData(params: {
         description =
           loan.note?.trim() ||
           (loan.type === 'lent' ? 'Loan Lent' : 'Loan Borrowed');
+        category = 'Loan Repayment';
         date = loan.dateGiven ? loan.dateGiven.slice(0, 10) : '';
       } else {
         // Check ledger entry note if loan object not found directly in legacy array
@@ -103,6 +107,7 @@ export function generateStatementData(params: {
       id: o.sourceId,
       sourceType: o.sourceType,
       description,
+      category,
       date: date || '—',
       amountMinor: o.remainingAmountMinor,
       amountRupees: rupees(o.remainingAmountMinor),
@@ -173,6 +178,7 @@ export function buildStatementHTML(data: StatementData): string {
               </td>
               <td style="padding: 12px 14px; font-size: 14px; color: #111827; vertical-align: top;">
                 <div style="font-weight: 500;">${escapeHTML(item.description)}</div>
+                <div style="font-size: 11px; color: #6B7280; margin-top: 2px;">Category: ${escapeHTML(item.category)}</div>
                 ${partialNote}
               </td>
               <td style="padding: 12px 14px; font-size: 14px; font-weight: 600; text-align: right; color: #111827; vertical-align: top; white-space: nowrap;">

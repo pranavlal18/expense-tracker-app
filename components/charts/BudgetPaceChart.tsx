@@ -1,13 +1,15 @@
-import React, { memo, useMemo } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { View, Text, useWindowDimensions } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 import { useKit } from '@/context/ThemeContext';
+import { formatINR } from '@/lib/currency';
 
 type PaceData = { day: number; cumulative: number; pace: number };
 type Props = { data: PaceData[]; monthTotal: number; cardWidth?: number };
 
 function BudgetPaceChart({ data, monthTotal, cardWidth }: Props) {
   const { tokens: t } = useKit();
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const { width: windowWidth } = useWindowDimensions();
   const availableWidth = cardWidth ?? Math.max(260, windowWidth - 64);
   const yAxisLabelWidth = 32;
@@ -90,6 +92,20 @@ function BudgetPaceChart({ data, monthTotal, cardWidth }: Props) {
         xAxisColor={t.rule}
         isAnimated
         animationDuration={600}
+        onPress={(_item: unknown, index: number) => setSelectedIndex(index)}
+        focusedDataPointIndex={selectedIndex ?? undefined}
+        focusedDataPointLabelComponent={() => {
+          if (selectedIndex === null) return null;
+          const point = data[selectedIndex];
+          if (!point) return null;
+          return (
+            <View style={{ backgroundColor: t.surface, borderColor: t.accent, borderWidth: 1, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5 }}>
+              <Text style={{ color: t.text, fontSize: 11, fontWeight: '700' }}>
+                Day {point.day}  ·  Spent {formatINR(point.cumulative)}  ·  Pace {formatINR(point.pace)}
+              </Text>
+            </View>
+          );
+        }}
       />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
         <View style={{ width: 16, height: 3, backgroundColor: '#10B8A0', borderRadius: 1 }} />

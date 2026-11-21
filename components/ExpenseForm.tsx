@@ -293,7 +293,7 @@ export function ExpenseForm({
         }}
         style={{ padding: 16, borderBottomWidth: 1, borderColor: t.rule }}
       >
-        <Text style={{ fontSize: 13, fontWeight: '600', color: 't.text', marginBottom: 6 }}>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: t.text, marginBottom: 6 }}>
           Amount (₹)
         </Text>
         <TextInput
@@ -303,7 +303,7 @@ export function ExpenseForm({
           keyboardType="numeric"
           testID="amount-input"
           onFocus={() => handleFocusField('amount')}
-          style={{ borderWidth: 1, borderColor: t.rule, borderRadius: 8, padding: 10, fontSize: 16 }}
+          style={{ borderWidth: 1, borderColor: t.rule, borderRadius: 8, padding: 10, fontSize: 16, color: t.text }}
         />
         {lowHint('amount')}
       </View>
@@ -315,7 +315,7 @@ export function ExpenseForm({
         }}
         style={{ padding: 16, borderBottomWidth: 1, borderColor: t.rule }}
       >
-        <Text style={{ fontSize: 13, fontWeight: '600', color: 't.text', marginBottom: 6 }}>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: t.text, marginBottom: 6 }}>
           Category
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -336,7 +336,7 @@ export function ExpenseForm({
               >
                 <Text
                   style={{
-                    color: selected ? t.white : 't.text',
+                    color: selected ? t.white : t.text,
                     fontSize: 13,
                     fontWeight: '600',
                   }}
@@ -356,10 +356,10 @@ export function ExpenseForm({
                 borderRadius: 16,
                 borderWidth: 1,
                 borderStyle: 'dashed',
-                borderColor: 't.dim',
+                borderColor: t.dim,
               }}
             >
-              <Text style={{ color: 't.text', fontSize: 13, fontWeight: '600' }}>+ New</Text>
+              <Text style={{ color: t.text, fontSize: 13, fontWeight: '600' }}>+ New</Text>
             </Pressable>
           )}
         </View>
@@ -382,6 +382,7 @@ export function ExpenseForm({
                 borderRadius: 8,
                 padding: 10,
                 fontSize: 16,
+                color: t.text,
               }}
             />
             <Pressable
@@ -410,7 +411,7 @@ export function ExpenseForm({
         }}
         style={{ padding: 16, borderBottomWidth: 1, borderColor: t.rule }}
       >
-        <Text style={{ fontSize: 13, fontWeight: '600', color: 't.text', marginBottom: 6 }}>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: t.text, marginBottom: 6 }}>
           Date (yyyy-MM-dd)
         </Text>
         <TextInput
@@ -419,7 +420,7 @@ export function ExpenseForm({
           placeholder="yyyy-MM-dd"
           testID="date-input"
           onFocus={() => handleFocusField('date')}
-          style={{ borderWidth: 1, borderColor: t.rule, borderRadius: 8, padding: 10, fontSize: 16 }}
+          style={{ borderWidth: 1, borderColor: t.rule, borderRadius: 8, padding: 10, fontSize: 16, color: t.text }}
         />
         {lowHint('date')}
       </View>
@@ -431,7 +432,7 @@ export function ExpenseForm({
         }}
         style={{ padding: 16, borderBottomWidth: 1, borderColor: t.rule }}
       >
-        <Text style={{ fontSize: 13, fontWeight: '600', color: 't.text', marginBottom: 6 }}>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: t.text, marginBottom: 6 }}>
           Note (optional, max 140)
         </Text>
         <TextInput
@@ -462,8 +463,8 @@ export function ExpenseForm({
       >
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View>
-            <Text style={{ fontSize: 15, fontWeight: '700', color: 't.text' }}>Split with others</Text>
-            <Text style={{ fontSize: 12, color: 't.sub', marginTop: 2 }}>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: t.text }}>Split with others</Text>
+            <Text style={{ fontSize: 12, color: t.sub, marginTop: 2 }}>
               Paid by You (100% upfront). Track receivables.
             </Text>
           </View>
@@ -471,7 +472,7 @@ export function ExpenseForm({
             value={isSplit}
             onValueChange={setIsSplit}
             testID="split-toggle"
-            trackColor={{ false: 't.rule', true: t.green }}
+            trackColor={{ false: t.rule, true: t.green }}
           />
         </View>
 
@@ -502,7 +503,7 @@ export function ExpenseForm({
                   style={{
                     fontSize: 13,
                     fontWeight: splitMethod === 'equal' ? '700' : '500',
-                    color: splitMethod === 'equal' ? 't.text' : 't.sub',
+                    color: splitMethod === 'equal' ? t.text : t.sub,
                   }}
                 >
                   Equal Split
@@ -523,7 +524,7 @@ export function ExpenseForm({
                   style={{
                     fontSize: 13,
                     fontWeight: splitMethod === 'custom' ? '700' : '500',
-                    color: splitMethod === 'custom' ? 't.text' : 't.sub',
+                    color: splitMethod === 'custom' ? t.text : t.sub,
                   }}
                 >
                   Custom Split
@@ -533,12 +534,12 @@ export function ExpenseForm({
 
             {/* Selected Participants Section */}
             <View style={{ marginBottom: 12 }}>
-              <Text style={{ fontSize: 13, fontWeight: '600', color: 't.text', marginBottom: 6 }}>
+              <Text style={{ fontSize: 13, fontWeight: '600', color: t.text, marginBottom: 6 }}>
                 Selected Participants ({selectedPersonIds.length})
               </Text>
 
               {selectedPersonIds.length === 0 ? (
-                <Text style={{ fontSize: 12, color: 't.sub', fontStyle: 'italic', marginBottom: 4 }}>
+                <Text style={{ fontSize: 12, color: t.sub, fontStyle: 'italic', marginBottom: 4 }}>
                   No participants selected yet. Search below to add from your people directory.
                 </Text>
               ) : (
@@ -580,25 +581,25 @@ export function ExpenseForm({
                 alignItems: 'center',
                 backgroundColor: t.field,
                 borderWidth: 1,
-                borderColor: 't.rule',
+                borderColor: t.rule,
                 borderRadius: 8,
                 paddingHorizontal: 10,
                 marginBottom: 8,
               }}
             >
-              <Ionicons name="search-outline" size={16} color="t.sub" style={{ marginRight: 6 }} />
+              <Ionicons name="search-outline" size={16} color={t.sub} style={{ marginRight: 6 }} />
               <TextInput
                 value={personSearchQuery}
                 onChangeText={setPersonSearchQuery}
                 placeholder="Search person by name or phone..."
-                placeholderTextColor="t.dim"
+                placeholderTextColor={t.dim}
                 testID="split-person-search-input"
                 onFocus={() => handleFocusField('split')}
                 style={{
                   flex: 1,
                   paddingVertical: 8,
                   fontSize: 14,
-                  color: 't.text',
+                  color: t.text,
                 }}
               />
               {personSearchQuery.length > 0 && (
@@ -608,7 +609,7 @@ export function ExpenseForm({
                   hitSlop={8}
                   style={{ padding: 4 }}
                 >
-                  <Ionicons name="close-circle" size={16} color="t.dim" />
+                  <Ionicons name="close-circle" size={16} color={t.dim} />
                 </Pressable>
               )}
             </View>
@@ -629,10 +630,10 @@ export function ExpenseForm({
               >
                 {filteredDirectoryPeople.length === 0 ? (
                   <View style={{ padding: 12, alignItems: 'center' }}>
-                    <Text style={{ fontSize: 13, color: 't.sub', textAlign: 'center' }}>
+                    <Text style={{ fontSize: 13, color: t.sub, textAlign: 'center' }}>
                       No person found in directory matching "{personSearchQuery.trim()}".
                     </Text>
-                    <Text style={{ fontSize: 11, color: 't.dim', marginTop: 2, textAlign: 'center' }}>
+                    <Text style={{ fontSize: 11, color: t.dim, marginTop: 2, textAlign: 'center' }}>
                       Make sure the person is added in the People directory.
                     </Text>
                   </View>
@@ -653,16 +654,16 @@ export function ExpenseForm({
                             paddingHorizontal: 12,
                             paddingVertical: 10,
                             borderBottomWidth: 1,
-                            borderBottomColor: 't.rule',
-                            backgroundColor: isSelected ? 't.field' : t.white,
+                            borderBottomColor: t.rule,
+                            backgroundColor: isSelected ? t.field : t.white,
                           }}
                         >
                           <View style={{ flex: 1, marginRight: 8 }}>
-                            <Text style={{ fontSize: 14, fontWeight: '600', color: 't.text' }}>
+                            <Text style={{ fontSize: 14, fontWeight: '600', color: t.text }}>
                               {p.name}
                             </Text>
                             {primaryPhone && (
-                              <Text style={{ fontSize: 12, color: 't.sub', marginTop: 1 }}>
+                              <Text style={{ fontSize: 12, color: t.sub, marginTop: 1 }}>
                                 {primaryPhone}
                               </Text>
                             )}
@@ -672,14 +673,14 @@ export function ExpenseForm({
                               paddingHorizontal: 10,
                               paddingVertical: 4,
                               borderRadius: 12,
-                              backgroundColor: isSelected ? t.green : 't.rule',
+                              backgroundColor: isSelected ? t.green : t.rule,
                             }}
                           >
                             <Text
                               style={{
                                 fontSize: 12,
                                 fontWeight: '600',
-                                color: isSelected ? t.white : 't.text',
+                                color: isSelected ? t.white : t.text,
                               }}
                             >
                               {isSelected ? '✓ In Split' : '+ Add'}
@@ -692,13 +693,13 @@ export function ExpenseForm({
                 )}
               </View>
             ) : people.length === 0 ? (
-              <Text style={{ fontSize: 13, color: 't.sub', fontStyle: 'italic', marginBottom: 12 }}>
+              <Text style={{ fontSize: 13, color: t.sub, fontStyle: 'italic', marginBottom: 12 }}>
                 No active people found in directory. Add people in the People tab to select them here.
               </Text>
             ) : unselectedPeople.length > 0 ? (
               /* Quick Suggestions when not searching */
               <View style={{ marginBottom: 12 }}>
-                <Text style={{ fontSize: 12, fontWeight: '500', color: 't.sub', marginBottom: 6 }}>
+                <Text style={{ fontSize: 12, fontWeight: '500', color: t.sub, marginBottom: 6 }}>
                   Quick add from directory:
                 </Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -712,18 +713,18 @@ export function ExpenseForm({
                         paddingVertical: 6,
                         borderRadius: 16,
                         borderWidth: 1,
-                        borderColor: 't.rule',
+                        borderColor: t.rule,
                         backgroundColor: t.white,
                       }}
                     >
-                      <Text style={{ fontSize: 13, fontWeight: '500', color: 't.text' }}>
+                      <Text style={{ fontSize: 13, fontWeight: '500', color: t.text }}>
                         + {p.name}
                       </Text>
                     </Pressable>
                   ))}
                   {unselectedPeople.length > 5 && (
                     <View style={{ paddingHorizontal: 6, paddingVertical: 6, justifyContent: 'center' }}>
-                      <Text style={{ fontSize: 11, color: 't.dim', fontStyle: 'italic' }}>
+                      <Text style={{ fontSize: 11, color: t.dim, fontStyle: 'italic' }}>
                         +{unselectedPeople.length - 5} more (search above)
                       </Text>
                     </View>
@@ -744,13 +745,13 @@ export function ExpenseForm({
                   borderColor: t.rule,
                 }}
               >
-                <Text style={{ fontSize: 13, color: 't.text', marginBottom: 4 }}>
+                <Text style={{ fontSize: 13, color: t.text, marginBottom: 4 }}>
                   <Text style={{ fontWeight: '700' }}>Each peer owes:</Text> ₹{equalSplitDetails.peerShareRupees}
                 </Text>
-                <Text style={{ fontSize: 13, color: 't.text' }}>
+                <Text style={{ fontSize: 13, color: t.text }}>
                   <Text style={{ fontWeight: '700' }}>Your share (Payer):</Text> ₹{equalSplitDetails.selfShareRupees}
                   {equalSplitDetails.remainderPaise > 0 && (
-                    <Text style={{ fontSize: 11, color: 't.sub' }}>
+                    <Text style={{ fontSize: 11, color: t.sub }}>
                       {' '}
                       (includes +₹{(equalSplitDetails.remainderPaise / 100).toFixed(2)} payer remainder)
                     </Text>
@@ -775,9 +776,9 @@ export function ExpenseForm({
                     borderColor: t.rule,
                   }}
                 >
-                  <Text style={{ fontSize: 14, fontWeight: '700', color: 't.text' }}>You (Your Share)</Text>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: t.text }}>You (Your Share)</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Text style={{ fontSize: 14, color: 't.sub', marginRight: 4 }}>₹</Text>
+                    <Text style={{ fontSize: 14, color: t.sub, marginRight: 4 }}>₹</Text>
                     <TextInput
                       value={customShares['self'] || ''}
                       onChangeText={(val) => setCustomShares((prev) => ({ ...prev, self: val }))}
@@ -787,7 +788,7 @@ export function ExpenseForm({
                       onFocus={() => handleFocusField('split')}
                       style={{
                         borderWidth: 1,
-                        borderColor: 't.rule',
+                        borderColor: t.rule,
                         borderRadius: 6,
                         paddingHorizontal: 8,
                         paddingVertical: 4,
@@ -816,11 +817,11 @@ export function ExpenseForm({
                         borderColor: t.rule,
                       }}
                     >
-                      <Text style={{ fontSize: 14, fontWeight: '500', color: 't.text' }}>
+                      <Text style={{ fontSize: 14, fontWeight: '500', color: t.text }}>
                         {p?.name || 'Participant'}
                       </Text>
                       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <Text style={{ fontSize: 14, color: 't.sub', marginRight: 4 }}>₹</Text>
+                        <Text style={{ fontSize: 14, color: t.sub, marginRight: 4 }}>₹</Text>
                         <TextInput
                           value={customShares[pId] || ''}
                           onChangeText={(val) => setCustomShares((prev) => ({ ...prev, [pId]: val }))}
@@ -830,7 +831,7 @@ export function ExpenseForm({
                           onFocus={() => handleFocusField('split')}
                           style={{
                             borderWidth: 1,
-                            borderColor: 't.rule',
+                            borderColor: t.rule,
                             borderRadius: 6,
                             paddingHorizontal: 8,
                             paddingVertical: 4,

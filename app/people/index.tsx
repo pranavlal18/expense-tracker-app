@@ -29,8 +29,6 @@ import { themes, type KitTokens } from '@/constants/Themes';
 
 let TEAL = '#00C4A0';
 const RED = '#EF4444';
-const GREY = themes.light.sub;
-const LIGHT_BG = themes.light.field;
 
 interface DeviceContactItem {
   id?: string;
@@ -364,7 +362,7 @@ export default function PeopleScreen() {
                 <Text
                   style={[
                     styles.provBalanceValue,
-                    { color: provMinor > 0 ? TEAL : provMinor < 0 ? RED : GREY },
+                    { color: provMinor > 0 ? TEAL : provMinor < 0 ? RED : t.sub },
                   ]}
                 >
                   {provMinor > 0
@@ -469,7 +467,7 @@ export default function PeopleScreen() {
       {/* Search & Actions Bar */}
       <View style={styles.headerBar}>
         <View style={styles.searchBox}>
-          <Ionicons name="search" size={18} color={GREY} style={{ marginRight: 8 }} />
+          <Ionicons name="search" size={18} color={t.sub} style={{ marginRight: 8 }} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search people or phone..."
@@ -479,14 +477,14 @@ export default function PeopleScreen() {
           />
           {searchQuery.length > 0 && (
             <Pressable onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={18} color={GREY} />
+              <Ionicons name="close-circle" size={18} color={t.sub} />
             </Pressable>
           )}
         </View>
 
         <View style={styles.actionsRow}>
           <Pressable
-            style={[styles.actionBtn, { backgroundColor: 't.surface', borderColor: TEAL, borderWidth: 1 }]}
+            style={[styles.actionBtn, { backgroundColor: t.surface, borderColor: TEAL, borderWidth: 1 }]}
             onPress={handleOpenContacts}
           >
             <Ionicons name="call-outline" size={16} color={TEAL} style={{ marginRight: 6 }} />
@@ -497,8 +495,8 @@ export default function PeopleScreen() {
             style={[styles.actionBtn, { backgroundColor: TEAL }]}
             onPress={() => setShowAddModal(true)}
           >
-            <Ionicons name="person-add" size={16} color="t.surface" style={{ marginRight: 6 }} />
-            <Text style={[styles.actionBtnText, { color: 't.surface' }]}>Add Person</Text>
+            <Ionicons name="person-add" size={16} color={t.surface} style={{ marginRight: 6 }} />
+            <Text style={[styles.actionBtnText, { color: t.surface }]}>Add Person</Text>
           </Pressable>
         </View>
       </View>
@@ -534,7 +532,7 @@ export default function PeopleScreen() {
                   style={[styles.actionBtn, { backgroundColor: TEAL, paddingHorizontal: 16 }]}
                   onPress={() => setShowAddModal(true)}
                 >
-                  <Text style={{ color: 't.surface', fontWeight: '700' }}>Add Manually</Text>
+                  <Text style={{ color: t.surface, fontWeight: '700' }}>Add Manually</Text>
                 </Pressable>
                 <Pressable
                   style={[styles.actionBtn, { borderColor: TEAL, borderWidth: 1, paddingHorizontal: 16 }]}
@@ -575,7 +573,7 @@ export default function PeopleScreen() {
                       {item.name}
                     </Text>
                     {item.source === 'contacts' && (
-                      <Ionicons name="book-outline" size={14} color={GREY} />
+                      <Ionicons name="book-outline" size={14} color={t.sub} />
                     )}
                   </View>
                   {primaryPhone ? (
@@ -605,7 +603,7 @@ export default function PeopleScreen() {
                       </View>
                     ) : (
                       <View style={{ alignItems: 'flex-end' }}>
-                        <Text style={[styles.balanceAmount, { color: GREY }]}>₹0</Text>
+                        <Text style={[styles.balanceAmount, { color: t.sub }]}>₹0</Text>
                         <Text style={styles.balanceSubtext}>settled</Text>
                       </View>
                     )
@@ -640,7 +638,7 @@ export default function PeopleScreen() {
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Add Person</Text>
                 <Pressable onPress={() => setShowAddModal(false)}>
-                  <Ionicons name="close" size={24} color={GREY} />
+                  <Ionicons name="close" size={24} color={t.sub} />
                 </Pressable>
               </View>
 
@@ -723,7 +721,7 @@ export default function PeopleScreen() {
         transparent={false}
         onRequestClose={() => setShowContactsModal(false)}
       >
-        <SafeAreaView style={{ flex: 1, backgroundColor: 't.surface' }}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: t.surface }}>
           <View style={styles.contactsHeader}>
             <Pressable onPress={() => setShowContactsModal(false)} style={{ padding: 4 }}>
               <Ionicons name="arrow-back" size={24} color="#111827" />
@@ -733,7 +731,7 @@ export default function PeopleScreen() {
           </View>
 
           <View style={styles.contactsSearchBox}>
-            <Ionicons name="search" size={18} color={GREY} style={{ marginRight: 8 }} />
+            <Ionicons name="search" size={18} color={t.sub} style={{ marginRight: 8 }} />
             <TextInput
               style={styles.searchInput}
               placeholder="Search contacts by name or number..."
@@ -745,7 +743,7 @@ export default function PeopleScreen() {
           {contactsLoading ? (
             <View style={styles.centerContainer}>
               <ActivityIndicator size="large" color={TEAL} />
-              <Text style={{ marginTop: 12, color: GREY }}>Loading device contacts...</Text>
+              <Text style={{ marginTop: 12, color: t.sub }}>Loading device contacts...</Text>
             </View>
           ) : filteredContacts.length === 0 ? (
             <View style={styles.centerContainer}>
@@ -796,7 +794,7 @@ function makeStyles(t: KitTokens) {
     backgroundColor: t.ground,
   },
   headerBar: {
-    backgroundColor: 't.surface',
+    backgroundColor: t.surface,
     padding: 16,
     borderBottomWidth: 1,
     borderBottomColor: t.rule,
@@ -804,7 +802,7 @@ function makeStyles(t: KitTokens) {
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: LIGHT_BG,
+    backgroundColor: t.field,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -838,7 +836,7 @@ function makeStyles(t: KitTokens) {
   countText: {
     fontSize: 13,
     fontWeight: '600',
-    color: GREY,
+    color: t.sub,
   },
   centerContainer: {
     flex: 1,
@@ -849,13 +847,13 @@ function makeStyles(t: KitTokens) {
   emptyTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: 't.text',
+    color: t.text,
     marginTop: 12,
     textAlign: 'center',
   },
   emptySubtitle: {
     fontSize: 14,
-    color: GREY,
+    color: t.sub,
     textAlign: 'center',
     marginTop: 6,
     maxWidth: 280,
@@ -863,7 +861,7 @@ function makeStyles(t: KitTokens) {
   personCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 't.surface',
+    backgroundColor: t.surface,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
@@ -893,12 +891,12 @@ function makeStyles(t: KitTokens) {
   },
   personPhone: {
     fontSize: 13,
-    color: GREY,
+    color: t.sub,
     marginTop: 2,
   },
   personNoPhone: {
     fontSize: 12,
-    color: 't.dim',
+    color: t.dim,
     marginTop: 2,
     fontStyle: 'italic',
   },
@@ -913,7 +911,7 @@ function makeStyles(t: KitTokens) {
   },
   balanceSubtext: {
     fontSize: 11,
-    color: GREY,
+    color: t.sub,
     marginTop: 1,
   },
   modalOverlay: {
@@ -923,7 +921,7 @@ function makeStyles(t: KitTokens) {
     padding: 20,
   },
   modalCard: {
-    backgroundColor: 't.surface',
+    backgroundColor: t.surface,
     borderRadius: 16,
     padding: 20,
     shadowColor: '#000',
@@ -949,7 +947,7 @@ function makeStyles(t: KitTokens) {
   inputLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: 't.text',
+    color: t.text,
     marginBottom: 6,
   },
   textInput: {
@@ -963,7 +961,7 @@ function makeStyles(t: KitTokens) {
   },
   helperText: {
     fontSize: 11,
-    color: GREY,
+    color: t.sub,
     marginTop: 4,
   },
   labelRow: {
@@ -974,14 +972,14 @@ function makeStyles(t: KitTokens) {
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: LIGHT_BG,
+    backgroundColor: t.field,
   },
   labelChipActive: {
     backgroundColor: '#CCFBF1',
   },
   labelChipText: {
     fontSize: 12,
-    color: GREY,
+    color: t.sub,
     textTransform: 'capitalize',
   },
   labelChipTextActive: {
@@ -1000,7 +998,7 @@ function makeStyles(t: KitTokens) {
     alignItems: 'center',
   },
   cancelBtn: {
-    backgroundColor: LIGHT_BG,
+    backgroundColor: t.field,
   },
   cancelBtnText: {
     fontSize: 14,
@@ -1013,7 +1011,7 @@ function makeStyles(t: KitTokens) {
   saveBtnText: {
     fontSize: 14,
     fontWeight: '700',
-    color: 't.surface',
+    color: t.surface,
   },
   contactsHeader: {
     flexDirection: 'row',
@@ -1032,7 +1030,7 @@ function makeStyles(t: KitTokens) {
   contactsSearchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: LIGHT_BG,
+    backgroundColor: t.field,
     borderRadius: 8,
     margin: 16,
     paddingHorizontal: 12,
@@ -1067,7 +1065,7 @@ function makeStyles(t: KitTokens) {
   },
   contactPhone: {
     fontSize: 13,
-    color: GREY,
+    color: t.sub,
     marginTop: 2,
   },
   reviewsContainer: {
@@ -1093,7 +1091,7 @@ function makeStyles(t: KitTokens) {
     marginTop: 2,
   },
   reviewCard: {
-    backgroundColor: 't.surface',
+    backgroundColor: t.surface,
     borderRadius: 10,
     padding: 12,
     marginBottom: 10,
@@ -1113,7 +1111,7 @@ function makeStyles(t: KitTokens) {
   },
   reviewLoanMeta: {
     fontSize: 12,
-    color: GREY,
+    color: t.sub,
     marginTop: 2,
   },
   statusBadge: {
@@ -1145,7 +1143,7 @@ function makeStyles(t: KitTokens) {
   },
   provBalanceLabel: {
     fontSize: 12,
-    color: GREY,
+    color: t.sub,
   },
   provBalanceValue: {
     fontSize: 13,
@@ -1161,7 +1159,7 @@ function makeStyles(t: KitTokens) {
   },
   candidateLabel: {
     fontSize: 11,
-    color: GREY,
+    color: t.sub,
     textTransform: 'uppercase',
     fontWeight: '600',
   },
@@ -1173,7 +1171,7 @@ function makeStyles(t: KitTokens) {
   },
   candidatePhone: {
     fontSize: 12,
-    color: GREY,
+    color: t.sub,
   },
   confirmBtn: {
     backgroundColor: TEAL,
@@ -1183,7 +1181,7 @@ function makeStyles(t: KitTokens) {
     alignItems: 'center',
   },
   confirmBtnText: {
-    color: 't.surface',
+    color: t.surface,
     fontSize: 13,
     fontWeight: '700',
   },

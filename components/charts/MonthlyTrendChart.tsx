@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { View, Text, useWindowDimensions } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 import { useKit } from '@/context/ThemeContext';
@@ -11,6 +11,7 @@ type Props = { data: MonthData[]; activeMonth: string; cardWidth?: number };
 
 function MonthlyTrendChart({ data, activeMonth, cardWidth }: Props) {
   const { tokens: t } = useKit();
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const { width: windowWidth } = useWindowDimensions();
   const availableWidth = cardWidth ?? Math.max(260, windowWidth - 64);
   const yAxisLabelWidth = 32;
@@ -98,6 +99,20 @@ function MonthlyTrendChart({ data, activeMonth, cardWidth }: Props) {
         dataPointsColor={t.accent}
         isAnimated
         animationDuration={600}
+        onPress={(_item: unknown, index: number) => setSelectedIndex(index)}
+        focusedDataPointIndex={selectedIndex ?? undefined}
+        focusedDataPointLabelComponent={() => {
+          if (selectedIndex === null) return null;
+          const point = data[selectedIndex];
+          if (!point) return null;
+          return (
+            <View style={{ backgroundColor: t.surface, borderColor: t.accent, borderWidth: 1, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5 }}>
+              <Text style={{ color: t.text, fontSize: 11, fontWeight: '700' }}>
+                {point.month}  ·  {formatINR(point.total)}
+              </Text>
+            </View>
+          );
+        }}
       />
     </View>
   );

@@ -34,8 +34,6 @@ import { themes, type KitTokens } from '@/constants/Themes';
 
 let TEAL = '#00C4A0';
 const RED = '#EF4444';
-const GREY = themes.light.sub;
-const LIGHT_BG = themes.light.field;
 
 export default function PersonDetailsScreen() {
   const { tokens: t } = useKit();
@@ -263,7 +261,7 @@ export default function PersonDetailsScreen() {
   if (!person) {
     return (
       <View style={styles.centerContainer}>
-        <Ionicons name="alert-circle-outline" size={48} color={GREY} />
+        <Ionicons name="alert-circle-outline" size={48} color={t.sub} />
         <Text style={styles.notFoundText}>Person not found</Text>
         <Pressable style={styles.backBtn} onPress={() => router.back()}>
           <Text style={styles.backBtnText}>Go Back</Text>
@@ -292,7 +290,7 @@ export default function PersonDetailsScreen() {
               <Ionicons
                 name={person.source === 'contacts' ? 'book' : 'person'}
                 size={12}
-                color={GREY}
+                color={t.sub}
                 style={{ marginRight: 4 }}
               />
               <Text style={styles.badgeText}>
@@ -368,7 +366,7 @@ export default function PersonDetailsScreen() {
             <Text
               style={[
                 styles.balanceHeroValue,
-                { color: netMinor > 0 ? TEAL : netMinor < 0 ? RED : GREY },
+                { color: netMinor > 0 ? TEAL : netMinor < 0 ? RED : t.sub },
               ]}
             >
               {netMinor > 0
@@ -385,7 +383,7 @@ export default function PersonDetailsScreen() {
               <Text
                 style={[
                   styles.breakdownValue,
-                  { color: netMinor > 0 ? TEAL : netMinor < 0 ? RED : GREY },
+                  { color: netMinor > 0 ? TEAL : netMinor < 0 ? RED : t.sub },
                 ]}
               >
                 {netMinor > 0 ? 'Receivable' : netMinor < 0 ? 'Payable' : 'Settled'}
@@ -405,7 +403,7 @@ export default function PersonDetailsScreen() {
             <Ionicons
               name={netMinor > 0 ? 'arrow-down-circle' : 'arrow-up-circle'}
               size={18}
-              color="t.surface"
+              color={t.surface}
               style={{ marginRight: 6 }}
             />
             <Text style={styles.recordSettlementBtnText}>
@@ -478,7 +476,7 @@ export default function PersonDetailsScreen() {
 
               const deltaRupees = rupees(Math.abs(entry.signedDeltaMinor));
               const isPositive = entry.signedDeltaMinor > 0;
-              const amountColor = isReversal ? GREY : isPositive ? TEAL : RED;
+              const amountColor = isReversal ? t.sub : isPositive ? TEAL : RED;
 
               return (
                 <View key={entry.id} style={styles.ledgerRow}>
@@ -618,7 +616,7 @@ export default function PersonDetailsScreen() {
                   onPress={() => setShowSettleModal(false)}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
-                  <Ionicons name="close" size={24} color={GREY} />
+                  <Ionicons name="close" size={24} color={t.sub} />
                 </Pressable>
               </View>
 
@@ -640,7 +638,7 @@ export default function PersonDetailsScreen() {
                     <Ionicons
                       name="arrow-down-circle"
                       size={16}
-                      color={settleDirection === 'received' ? '#059669' : GREY}
+                      color={settleDirection === 'received' ? '#059669' : t.sub}
                       style={{ marginRight: 4 }}
                     />
                     <Text
@@ -663,7 +661,7 @@ export default function PersonDetailsScreen() {
                     <Ionicons
                       name="arrow-up-circle"
                       size={16}
-                      color={settleDirection === 'sent' ? '#DC2626' : GREY}
+                      color={settleDirection === 'sent' ? '#DC2626' : t.sub}
                       style={{ marginRight: 4 }}
                     />
                     <Text
@@ -687,7 +685,7 @@ export default function PersonDetailsScreen() {
                   value={settleAmount}
                   onChangeText={setSettleAmount}
                   placeholder="0.00"
-                  placeholderTextColor="t.dim"
+                  placeholderTextColor={t.dim}
                 />
               </View>
 
@@ -699,7 +697,7 @@ export default function PersonDetailsScreen() {
                   value={settleDate}
                   onChangeText={setSettleDate}
                   placeholder="YYYY-MM-DD"
-                  placeholderTextColor="t.dim"
+                  placeholderTextColor={t.dim}
                 />
               </View>
 
@@ -711,7 +709,7 @@ export default function PersonDetailsScreen() {
                   value={settleNote}
                   onChangeText={setSettleNote}
                   placeholder="e.g. Paid via UPI"
-                  placeholderTextColor="t.dim"
+                  placeholderTextColor={t.dim}
                 />
               </View>
 
@@ -731,7 +729,7 @@ export default function PersonDetailsScreen() {
                   disabled={isSubmittingSettle}
                 >
                   {isSubmittingSettle ? (
-                    <ActivityIndicator size="small" color="t.surface" />
+                    <ActivityIndicator size="small" color={t.surface} />
                   ) : (
                     <Text style={styles.modalSubmitBtnText}>Record Settlement</Text>
                   )}
@@ -762,7 +760,7 @@ export default function PersonDetailsScreen() {
                 onPress={() => setShowStatementModal(false)}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
-                <Ionicons name="close" size={24} color={GREY} />
+                <Ionicons name="close" size={24} color={t.sub} />
               </Pressable>
             </View>
 
@@ -802,7 +800,7 @@ export default function PersonDetailsScreen() {
                               ? '#065F46'
                               : statementData.balanceDirection === 'PAYABLE'
                               ? '#991B1B'
-                              : 't.text',
+                              : t.text,
                         },
                       ]}
                     >
@@ -891,13 +889,13 @@ export default function PersonDetailsScreen() {
                 disabled={isSharingPdf}
               >
                 {isSharingPdf ? (
-                  <ActivityIndicator size="small" color="t.surface" />
+                  <ActivityIndicator size="small" color={t.surface} />
                 ) : (
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Ionicons
                       name="share-outline"
                       size={18}
-                      color="t.surface"
+                      color={t.surface}
                       style={{ marginRight: 6 }}
                     />
                     <Text style={styles.modalSubmitBtnText}>Share PDF</Text>
@@ -928,7 +926,7 @@ function makeStyles(t: KitTokens) {
   },
   notFoundText: {
     fontSize: 16,
-    color: GREY,
+    color: t.sub,
     marginVertical: 12,
   },
   backBtn: {
@@ -938,11 +936,11 @@ function makeStyles(t: KitTokens) {
     borderRadius: 8,
   },
   backBtnText: {
-    color: 't.surface',
+    color: t.surface,
     fontWeight: '700',
   },
   profileCard: {
-    backgroundColor: 't.surface',
+    backgroundColor: t.surface,
     borderRadius: 16,
     padding: 20,
     alignItems: 'center',
@@ -978,18 +976,18 @@ function makeStyles(t: KitTokens) {
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: LIGHT_BG,
+    backgroundColor: t.field,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
   },
   badgeText: {
     fontSize: 12,
-    color: GREY,
+    color: t.sub,
   },
   dateText: {
     fontSize: 12,
-    color: 't.dim',
+    color: t.dim,
   },
   phoneList: {
     width: '100%',
@@ -1010,7 +1008,7 @@ function makeStyles(t: KitTokens) {
   },
   phoneLabel: {
     fontSize: 12,
-    color: GREY,
+    color: t.sub,
     marginTop: 2,
     textTransform: 'capitalize',
   },
@@ -1028,12 +1026,12 @@ function makeStyles(t: KitTokens) {
   },
   noPhoneText: {
     fontSize: 13,
-    color: 't.dim',
+    color: t.dim,
     marginTop: 12,
     fontStyle: 'italic',
   },
   balanceCard: {
-    backgroundColor: 't.surface',
+    backgroundColor: t.surface,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
@@ -1056,7 +1054,7 @@ function makeStyles(t: KitTokens) {
   },
   balanceHeroLabel: {
     fontSize: 14,
-    color: GREY,
+    color: t.sub,
     fontWeight: '600',
   },
   balanceHeroValue: {
@@ -1078,7 +1076,7 @@ function makeStyles(t: KitTokens) {
   },
   breakdownLabel: {
     fontSize: 12,
-    color: GREY,
+    color: t.sub,
     marginBottom: 4,
   },
   breakdownValue: {
@@ -1087,7 +1085,7 @@ function makeStyles(t: KitTokens) {
     fontVariant: ['tabular-nums'],
   },
   sectionCard: {
-    backgroundColor: 't.surface',
+    backgroundColor: t.surface,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
@@ -1096,7 +1094,7 @@ function makeStyles(t: KitTokens) {
   },
   emptySectionText: {
     fontSize: 13,
-    color: GREY,
+    color: t.sub,
     fontStyle: 'italic',
   },
   transactionRow: {
@@ -1113,7 +1111,7 @@ function makeStyles(t: KitTokens) {
   },
   transactionDate: {
     fontSize: 12,
-    color: GREY,
+    color: t.sub,
     marginTop: 2,
   },
   transactionAmount: {
@@ -1129,7 +1127,7 @@ function makeStyles(t: KitTokens) {
     borderRadius: 6,
   },
   settleBtnText: {
-    color: 't.surface',
+    color: t.surface,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1172,7 +1170,7 @@ function makeStyles(t: KitTokens) {
     borderRadius: 6,
   },
   reactivateBtnText: {
-    color: 't.surface',
+    color: t.surface,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1191,7 +1189,7 @@ function makeStyles(t: KitTokens) {
   },
   ledgerNote: {
     fontSize: 12,
-    color: GREY,
+    color: t.sub,
     marginTop: 2,
   },
   typeBadge: {
@@ -1216,7 +1214,7 @@ function makeStyles(t: KitTokens) {
   },
   deltaSubtext: {
     fontSize: 11,
-    color: GREY,
+    color: t.sub,
     marginTop: 2,
   },
   recordSettlementBtn: {
@@ -1229,7 +1227,7 @@ function makeStyles(t: KitTokens) {
     marginTop: 14,
   },
   recordSettlementBtnText: {
-    color: 't.surface',
+    color: t.surface,
     fontWeight: '700',
     fontSize: 14,
   },
@@ -1241,7 +1239,7 @@ function makeStyles(t: KitTokens) {
     padding: 20,
   },
   modalCard: {
-    backgroundColor: 't.surface',
+    backgroundColor: t.surface,
     borderRadius: 16,
     padding: 20,
     width: '100%',
@@ -1265,7 +1263,7 @@ function makeStyles(t: KitTokens) {
   },
   modalSubtitle: {
     fontSize: 13,
-    color: GREY,
+    color: t.sub,
     marginBottom: 16,
   },
   inputGroup: {
@@ -1274,7 +1272,7 @@ function makeStyles(t: KitTokens) {
   inputLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: 't.text',
+    color: t.text,
     marginBottom: 6,
   },
   directionToggleRow: {
@@ -1304,7 +1302,7 @@ function makeStyles(t: KitTokens) {
   directionChipText: {
     fontSize: 12,
     fontWeight: '600',
-    color: GREY,
+    color: t.sub,
   },
   directionChipTextActive: {
     color: t.ink,
@@ -1336,7 +1334,7 @@ function makeStyles(t: KitTokens) {
     backgroundColor: t.field,
   },
   modalCancelBtnText: {
-    color: GREY,
+    color: t.sub,
     fontWeight: '600',
     fontSize: 14,
   },
@@ -1344,7 +1342,7 @@ function makeStyles(t: KitTokens) {
     backgroundColor: TEAL,
   },
   modalSubmitBtnText: {
-    color: 't.surface',
+    color: t.surface,
     fontWeight: '700',
     fontSize: 14,
   },
@@ -1352,7 +1350,7 @@ function makeStyles(t: KitTokens) {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 't.surface',
+    backgroundColor: t.surface,
     borderWidth: 1,
     borderColor: TEAL,
     paddingVertical: 12,
@@ -1371,7 +1369,7 @@ function makeStyles(t: KitTokens) {
     padding: 16,
   },
   statementModalCard: {
-    backgroundColor: 't.surface',
+    backgroundColor: t.surface,
     borderRadius: 16,
     padding: 20,
     maxHeight: '90%',
@@ -1393,7 +1391,7 @@ function makeStyles(t: KitTokens) {
   },
   statementHeaderSubtitle: {
     fontSize: 13,
-    color: GREY,
+    color: t.sub,
     marginTop: 2,
   },
   statementBanner: {
@@ -1412,7 +1410,7 @@ function makeStyles(t: KitTokens) {
   },
   statementDateText: {
     fontSize: 12,
-    color: GREY,
+    color: t.sub,
     marginTop: 2,
   },
   statementTotalAmount: {
@@ -1422,7 +1420,7 @@ function makeStyles(t: KitTokens) {
   statementSectionTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: 't.text',
+    color: t.text,
     marginBottom: 10,
   },
   statementItemRow: {
@@ -1439,7 +1437,7 @@ function makeStyles(t: KitTokens) {
   },
   statementItemDate: {
     fontSize: 12,
-    color: GREY,
+    color: t.sub,
     marginTop: 2,
   },
   statementItemPartial: {
@@ -1459,13 +1457,13 @@ function makeStyles(t: KitTokens) {
   },
   statementEmptyText: {
     fontSize: 14,
-    color: GREY,
+    color: t.sub,
     textAlign: 'center',
   },
   statementFooterNote: {
     textAlign: 'center',
     fontSize: 12,
-    color: 't.dim',
+    color: t.dim,
     marginTop: 20,
     marginBottom: 8,
   },

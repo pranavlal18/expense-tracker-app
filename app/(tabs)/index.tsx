@@ -27,7 +27,7 @@ export default function Expenses(){
   const toPay = pending.filter(l=>l.type==='borrowed').reduce((s,l)=>s+l.amount,0);
   return <ScrollView style={{flex:1,backgroundColor:t.ground}}>
     <View style={{backgroundColor:t.green,paddingHorizontal:20,paddingTop:18,paddingBottom:34}}>
-      <Text style={{color:t.white,fontSize:18,fontWeight:'700'}}>Hi, Welcome Back</Text>
+      <Text style={{color:t.white,fontSize:18,fontWeight:'700'}}>Welcome Back</Text>
       <Text style={{color:t.white,fontSize:12,opacity:0.9}}>{greetingForHour(new Date().getHours())}</Text>
       <Text style={{color:t.white,fontSize:12,marginTop:16,opacity:0.9}}>{month}</Text>
       <Text style={{color:t.white,fontSize:28,fontWeight:'800'}}>{formatINR(total)}</Text>

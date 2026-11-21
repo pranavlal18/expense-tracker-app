@@ -521,6 +521,7 @@ describe('Statement Service - HTML Generation & Sharing', () => {
         id: 'item_1',
         sourceType: 'shared_expense',
         description: 'Dinner at Bistro',
+        category: 'Food',
         date: '2026-02-12',
         amountMinor: 50000,
         amountRupees: 500,
@@ -533,6 +534,7 @@ describe('Statement Service - HTML Generation & Sharing', () => {
         id: 'item_2',
         sourceType: 'loan',
         description: 'Cab fare share',
+        category: 'Transport',
         date: '2026-02-14',
         amountMinor: 25000,
         amountRupees: 250,
@@ -564,6 +566,7 @@ describe('Statement Service - HTML Generation & Sharing', () => {
 
     // Itemized list
     expect(html).toContain('Dinner at Bistro');
+    expect(html).toContain('Category:');
     expect(html).toContain('Cab fare share');
     expect(html).toContain('Partially settled');
 
