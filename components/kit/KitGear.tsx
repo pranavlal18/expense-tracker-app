@@ -1,26 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
-import { Kit } from '@/constants/KitTheme';
+import { Pressable } from 'react-native';
+import { useKit } from '@/context/ThemeContext';
 
 export function KitGear() {
+  const { tokens: t } = useKit();
   return (
     <Pressable
       accessibilityLabel="Settings"
       hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
       onPress={() => router.push('/settings' as never)}
-      style={styles.button}
+      style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Ionicons name="settings-outline" size={23} color={Kit.white} />
+      <Ionicons name="settings-outline" size={23} color={t.text} />
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

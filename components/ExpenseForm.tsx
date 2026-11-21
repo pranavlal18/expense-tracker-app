@@ -8,7 +8,7 @@ import type { ExpenseFormInput } from '../lib/expenseValidation';
 import { loadPeople } from '../lib/people';
 import { minorUnits } from '../lib/expenses';
 import { buildEqualSplitParticipants } from '../lib/ledger';
-import { Kit } from '@/constants/KitTheme';
+import { useKit } from '@/context/ThemeContext';
 
 export { validateExpenseInput };
 export type { ExpenseFormInput };
@@ -39,6 +39,7 @@ export type ExpenseFormProps = {
 };
 
 export function ExpenseForm({
+
   initial,
   initialSplitConfig,
   categories,
@@ -48,6 +49,7 @@ export function ExpenseForm({
   highlight,
   scrollViewRef,
 }: ExpenseFormProps) {
+  const { tokens: t } = useKit();
   const [amount, setAmount] = useState(initial?.amount != null ? String(initial.amount) : '');
   const [category, setCategory] = useState(initial?.category ?? '');
   const [date, setDate] = useState(() => dayInputFromISO(initial?.date));
@@ -277,10 +279,10 @@ export function ExpenseForm({
   return (
     <View
       style={{
-        backgroundColor: Kit.white,
+        backgroundColor: t.white,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: Kit.rule,
+        borderColor: t.rule,
         overflow: 'hidden',
       }}
     >
@@ -289,7 +291,7 @@ export function ExpenseForm({
         onLayout={(e) => {
           fieldPositions.current['amount'] = e.nativeEvent.layout.y;
         }}
-        style={{ padding: 16, borderBottomWidth: 1, borderColor: Kit.rule }}
+        style={{ padding: 16, borderBottomWidth: 1, borderColor: t.rule }}
       >
         <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
           Amount (₹)
@@ -301,7 +303,7 @@ export function ExpenseForm({
           keyboardType="numeric"
           testID="amount-input"
           onFocus={() => handleFocusField('amount')}
-          style={{ borderWidth: 1, borderColor: Kit.rule, borderRadius: 8, padding: 10, fontSize: 16 }}
+          style={{ borderWidth: 1, borderColor: t.rule, borderRadius: 8, padding: 10, fontSize: 16 }}
         />
         {lowHint('amount')}
       </View>
@@ -311,7 +313,7 @@ export function ExpenseForm({
         onLayout={(e) => {
           fieldPositions.current['category'] = e.nativeEvent.layout.y;
         }}
-        style={{ padding: 16, borderBottomWidth: 1, borderColor: Kit.rule }}
+        style={{ padding: 16, borderBottomWidth: 1, borderColor: t.rule }}
       >
         <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
           Category
@@ -328,13 +330,13 @@ export function ExpenseForm({
                   paddingVertical: 8,
                   borderRadius: 16,
                   borderWidth: 1,
-                  borderColor: selected ? Kit.green : Kit.rule,
-                  backgroundColor: selected ? Kit.green : Kit.white,
+                  borderColor: selected ? t.green : t.rule,
+                  backgroundColor: selected ? t.green : t.white,
                 }}
               >
                 <Text
                   style={{
-                    color: selected ? Kit.white : '#111827',
+                    color: selected ? t.white : '#111827',
                     fontSize: 13,
                     fontWeight: '600',
                   }}
@@ -376,7 +378,7 @@ export function ExpenseForm({
               style={{
                 flex: 1,
                 borderWidth: 1,
-                borderColor: Kit.rule,
+                borderColor: t.rule,
                 borderRadius: 8,
                 padding: 10,
                 fontSize: 16,
@@ -386,13 +388,13 @@ export function ExpenseForm({
               onPress={handleAddCategory}
               testID="new-category-add"
               style={{
-                backgroundColor: Kit.green,
+                backgroundColor: t.green,
                 borderRadius: 8,
                 paddingHorizontal: 14,
                 justifyContent: 'center',
               }}
             >
-              <Text style={{ color: Kit.white, fontWeight: '700' }}>Add</Text>
+              <Text style={{ color: t.white, fontWeight: '700' }}>Add</Text>
             </Pressable>
           </View>
         )}
@@ -406,7 +408,7 @@ export function ExpenseForm({
         onLayout={(e) => {
           fieldPositions.current['date'] = e.nativeEvent.layout.y;
         }}
-        style={{ padding: 16, borderBottomWidth: 1, borderColor: Kit.rule }}
+        style={{ padding: 16, borderBottomWidth: 1, borderColor: t.rule }}
       >
         <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
           Date (yyyy-MM-dd)
@@ -417,7 +419,7 @@ export function ExpenseForm({
           placeholder="yyyy-MM-dd"
           testID="date-input"
           onFocus={() => handleFocusField('date')}
-          style={{ borderWidth: 1, borderColor: Kit.rule, borderRadius: 8, padding: 10, fontSize: 16 }}
+          style={{ borderWidth: 1, borderColor: t.rule, borderRadius: 8, padding: 10, fontSize: 16 }}
         />
         {lowHint('date')}
       </View>
@@ -427,7 +429,7 @@ export function ExpenseForm({
         onLayout={(e) => {
           fieldPositions.current['note'] = e.nativeEvent.layout.y;
         }}
-        style={{ padding: 16, borderBottomWidth: 1, borderColor: Kit.rule }}
+        style={{ padding: 16, borderBottomWidth: 1, borderColor: t.rule }}
       >
         <Text style={{ fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
           Note (optional, max 140)
@@ -442,7 +444,7 @@ export function ExpenseForm({
           onFocus={() => handleFocusField('note')}
           style={{
             borderWidth: 1,
-            borderColor: Kit.rule,
+            borderColor: t.rule,
             borderRadius: 8,
             padding: 10,
             fontSize: 16,
@@ -456,7 +458,7 @@ export function ExpenseForm({
         onLayout={(e) => {
           fieldPositions.current['split'] = e.nativeEvent.layout.y;
         }}
-        style={{ padding: 16, borderBottomWidth: 1, borderColor: Kit.rule, backgroundColor: Kit.field }}
+        style={{ padding: 16, borderBottomWidth: 1, borderColor: t.rule, backgroundColor: t.field }}
       >
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View>
@@ -469,7 +471,7 @@ export function ExpenseForm({
             value={isSplit}
             onValueChange={setIsSplit}
             testID="split-toggle"
-            trackColor={{ false: '#D1D5DB', true: Kit.green }}
+            trackColor={{ false: '#D1D5DB', true: t.green }}
           />
         </View>
 
@@ -479,7 +481,7 @@ export function ExpenseForm({
             <View
               style={{
                 flexDirection: 'row',
-                backgroundColor: Kit.rule,
+                backgroundColor: t.rule,
                 borderRadius: 8,
                 padding: 3,
                 marginBottom: 16,
@@ -492,7 +494,7 @@ export function ExpenseForm({
                   flex: 1,
                   paddingVertical: 8,
                   alignItems: 'center',
-                  backgroundColor: splitMethod === 'equal' ? Kit.white : 'transparent',
+                  backgroundColor: splitMethod === 'equal' ? t.white : 'transparent',
                   borderRadius: 6,
                 }}
               >
@@ -513,7 +515,7 @@ export function ExpenseForm({
                   flex: 1,
                   paddingVertical: 8,
                   alignItems: 'center',
-                  backgroundColor: splitMethod === 'custom' ? Kit.white : 'transparent',
+                  backgroundColor: splitMethod === 'custom' ? t.white : 'transparent',
                   borderRadius: 6,
                 }}
               >
@@ -555,7 +557,7 @@ export function ExpenseForm({
                           paddingVertical: 6,
                           borderRadius: 16,
                           borderWidth: 1,
-                          borderColor: Kit.green,
+                          borderColor: t.green,
                           backgroundColor: '#E6F4F1',
                           gap: 6,
                         }}
@@ -576,7 +578,7 @@ export function ExpenseForm({
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                backgroundColor: Kit.field,
+                backgroundColor: t.field,
                 borderWidth: 1,
                 borderColor: '#D1D5DB',
                 borderRadius: 8,
@@ -616,9 +618,9 @@ export function ExpenseForm({
               <View
                 testID="split-person-search-results"
                 style={{
-                  backgroundColor: Kit.white,
+                  backgroundColor: t.white,
                   borderWidth: 1,
-                  borderColor: Kit.rule,
+                  borderColor: t.rule,
                   borderRadius: 8,
                   marginBottom: 12,
                   maxHeight: 180,
@@ -652,7 +654,7 @@ export function ExpenseForm({
                             paddingVertical: 10,
                             borderBottomWidth: 1,
                             borderBottomColor: '#F3F4F6',
-                            backgroundColor: isSelected ? '#F0FDF4' : Kit.white,
+                            backgroundColor: isSelected ? '#F0FDF4' : t.white,
                           }}
                         >
                           <View style={{ flex: 1, marginRight: 8 }}>
@@ -670,14 +672,14 @@ export function ExpenseForm({
                               paddingHorizontal: 10,
                               paddingVertical: 4,
                               borderRadius: 12,
-                              backgroundColor: isSelected ? Kit.green : '#F3F4F6',
+                              backgroundColor: isSelected ? t.green : '#F3F4F6',
                             }}
                           >
                             <Text
                               style={{
                                 fontSize: 12,
                                 fontWeight: '600',
-                                color: isSelected ? Kit.white : '#374151',
+                                color: isSelected ? t.white : '#374151',
                               }}
                             >
                               {isSelected ? '✓ In Split' : '+ Add'}
@@ -711,7 +713,7 @@ export function ExpenseForm({
                         borderRadius: 16,
                         borderWidth: 1,
                         borderColor: '#D1D5DB',
-                        backgroundColor: Kit.white,
+                        backgroundColor: t.white,
                       }}
                     >
                       <Text style={{ fontSize: 13, fontWeight: '500', color: '#374151' }}>
@@ -735,11 +737,11 @@ export function ExpenseForm({
               <View
                 testID="equal-split-summary"
                 style={{
-                  backgroundColor: Kit.white,
+                  backgroundColor: t.white,
                   padding: 12,
                   borderRadius: 8,
                   borderWidth: 1,
-                  borderColor: Kit.rule,
+                  borderColor: t.rule,
                 }}
               >
                 <Text style={{ fontSize: 13, color: '#374151', marginBottom: 4 }}>
@@ -766,11 +768,11 @@ export function ExpenseForm({
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    backgroundColor: Kit.white,
+                    backgroundColor: t.white,
                     padding: 10,
                     borderRadius: 8,
                     borderWidth: 1,
-                    borderColor: Kit.rule,
+                    borderColor: t.rule,
                   }}
                 >
                   <Text style={{ fontSize: 14, fontWeight: '700', color: '#111827' }}>You (Your Share)</Text>
@@ -807,11 +809,11 @@ export function ExpenseForm({
                         flexDirection: 'row',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        backgroundColor: Kit.white,
+                        backgroundColor: t.white,
                         padding: 10,
                         borderRadius: 8,
                         borderWidth: 1,
-                        borderColor: Kit.rule,
+                        borderColor: t.rule,
                       }}
                     >
                       <Text style={{ fontSize: 14, fontWeight: '500', color: '#374151' }}>
@@ -883,7 +885,7 @@ export function ExpenseForm({
 
       {/* Errors display */}
       {errors.length > 0 && (
-        <View style={{ padding: 16, borderBottomWidth: 1, borderColor: Kit.rule }}>
+        <View style={{ padding: 16, borderBottomWidth: 1, borderColor: t.rule }}>
           {errors.map((e) => (
             <Text key={e} style={{ color: '#DC2626', fontSize: 13, marginBottom: 4 }}>
               {e}
@@ -898,13 +900,13 @@ export function ExpenseForm({
           onPress={handleSubmit}
           testID="expense-form-submit"
           style={{
-            backgroundColor: Kit.green,
+            backgroundColor: t.green,
             borderRadius: 8,
             padding: 14,
             alignItems: 'center',
           }}
         >
-          <Text style={{ color: Kit.white, fontSize: 16, fontWeight: '700' }}>{submitLabel}</Text>
+          <Text style={{ color: t.white, fontSize: 16, fontWeight: '700' }}>{submitLabel}</Text>
         </Pressable>
       </View>
     </View>

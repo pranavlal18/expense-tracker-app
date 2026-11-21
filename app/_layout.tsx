@@ -4,9 +4,8 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
-import { useColorScheme } from '@/components/useColorScheme';
 import { ExpensesProvider } from '@/context/ExpensesContext';
-import { Kit } from '@/constants/KitTheme';
+import { AppThemeProvider, useKit } from '@/context/ThemeContext';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -42,14 +41,18 @@ export default function RootLayout() {
     return null;
   }
 
-  return <RootLayoutNav />;
+  return (
+    <AppThemeProvider>
+      <RootLayoutNav />
+    </AppThemeProvider>
+  );
 }
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
+  const { theme, tokens: t } = useKit();
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={theme === 'midnight' ? DarkTheme : DefaultTheme}>
       <ExpensesProvider>
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -59,24 +62,24 @@ function RootLayoutNav() {
             name="settings"
             options={{
               title: 'Settings',
-              headerStyle: { backgroundColor: Kit.green },
-              headerTintColor: Kit.white,
+              headerStyle: { backgroundColor: t.green },
+              headerTintColor: t.white,
             }}
           />
           <Stack.Screen
             name="people/index"
             options={{
               title: 'People',
-              headerStyle: { backgroundColor: '#10B8A0' },
-              headerTintColor: '#fff',
+              headerStyle: { backgroundColor: t.head },
+              headerTintColor: t.text,
             }}
           />
           <Stack.Screen
             name="people/[id]"
             options={{
               title: 'Person Details',
-              headerStyle: { backgroundColor: '#10B8A0' },
-              headerTintColor: '#fff',
+              headerStyle: { backgroundColor: t.head },
+              headerTintColor: t.text,
             }}
           />
         </Stack>

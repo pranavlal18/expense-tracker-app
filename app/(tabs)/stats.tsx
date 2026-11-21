@@ -10,7 +10,7 @@ import { loadPeople } from '../../lib/people';
 import { formatINR } from '../../lib/currency';
 import { MonthPicker } from '../../components/MonthPicker';
 import { toMonthKey } from '../../lib/month';
-import { Kit } from '@/constants/KitTheme';
+import { useKit } from '@/context/ThemeContext';
 import {
   daysInMonth,
   getDailyTotals,
@@ -31,30 +31,28 @@ import TopExpensesList from '../../components/charts/TopExpensesList';
 import WeekdayChart from '../../components/charts/WeekdayChart';
 import BudgetPaceChart from '../../components/charts/BudgetPaceChart';
 
-const cardStyle = {
-  backgroundColor: Kit.white,
-  marginHorizontal: 16,
-  marginBottom: 16,
-  padding: 16,
-  borderRadius: 12,
-  borderBottomWidth: 1,
-  borderColor: Kit.rule,
-} as const;
-
-const titleStyle = {
-  fontSize: 16,
-  fontWeight: '700' as const,
-  color: Kit.ink,
-  marginBottom: 12,
-};
-
-const subtitleStyle = {
-  fontSize: 12,
-  color: Kit.sub,
-  marginBottom: 8,
-};
-
 export default function StatsScreen() {
+  const { tokens: t } = useKit();
+  const cardStyle = {
+    backgroundColor: t.white,
+    marginHorizontal: 16,
+    marginBottom: 16,
+    padding: 16,
+    borderRadius: 12,
+    borderBottomWidth: 1,
+    borderColor: t.rule,
+  } as const;
+  const titleStyle = {
+    fontSize: 16,
+    fontWeight: '700' as const,
+    color: t.ink,
+    marginBottom: 12,
+  };
+  const subtitleStyle = {
+    fontSize: 12,
+    color: t.sub,
+    marginBottom: 8,
+  };
   const { expenses, loans, categories, financialState, importAll } = useExpenses();
   const [month, setMonth] = useState(() => toMonthKey(new Date()));
   const { width: windowWidth } = useWindowDimensions();
@@ -171,32 +169,32 @@ export default function StatsScreen() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: Kit.ground }}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.ground }}>
       <MonthPicker value={month} onChange={setMonth} />
 
       {/* Summary card */}
-      <View style={{ backgroundColor: Kit.white, margin: 16, padding: 16, borderRadius: 12, borderBottomWidth: 1, borderColor: Kit.rule }}>
-        <Text style={{ fontSize: 14, color: Kit.sub }}>{month}</Text>
-        <Text style={{ fontSize: 26, fontWeight: '800', color: Kit.ink }}>{formatINR(personalTotal)}</Text>
-        <Text style={{ fontSize: 12, color: Kit.sub, marginTop: 2 }}>Personal Spending</Text>
+      <View style={{ backgroundColor: t.white, margin: 16, padding: 16, borderRadius: 12, borderBottomWidth: 1, borderColor: t.rule }}>
+        <Text style={{ fontSize: 14, color: t.sub }}>{month}</Text>
+        <Text style={{ fontSize: 26, fontWeight: '800', color: t.ink }}>{formatINR(personalTotal)}</Text>
+        <Text style={{ fontSize: 12, color: t.sub, marginTop: 2 }}>Personal Spending</Text>
 
-        <View style={{ height: 1, backgroundColor: Kit.rule, marginVertical: 12 }} />
+        <View style={{ height: 1, backgroundColor: t.rule, marginVertical: 12 }} />
 
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-          <Text style={{ fontSize: 14, color: Kit.ink }}>Bills: {count}</Text>
-          <Text style={{ fontSize: 14, color: Kit.ink }}>
+          <Text style={{ fontSize: 14, color: t.ink }}>Bills: {count}</Text>
+          <Text style={{ fontSize: 14, color: t.ink }}>
             Avg/day: {formatINR(Math.round(dailyAveragePersonal * 100) / 100)}
           </Text>
         </View>
 
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
-          <Text style={{ fontSize: 13, color: Kit.sub }}>Gross Merchant Outflow:</Text>
-          <Text style={{ fontSize: 13, fontWeight: '600', color: Kit.ink }}>{formatINR(grossOutflow)}</Text>
+          <Text style={{ fontSize: 13, color: t.sub }}>Gross Merchant Outflow:</Text>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: t.ink }}>{formatINR(grossOutflow)}</Text>
         </View>
 
         {othersAllocated > 0 && (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
-            <Text style={{ fontSize: 13, color: Kit.sub }}>Others' Allocated Shares:</Text>
+            <Text style={{ fontSize: 13, color: t.sub }}>Others' Allocated Shares:</Text>
             <Text style={{ fontSize: 13, fontWeight: '600', color: '#6366F1' }}>{formatINR(othersAllocated)}</Text>
           </View>
         )}
@@ -241,20 +239,20 @@ export default function StatsScreen() {
       </View>
 
       {/* Backup section */}
-      <View style={{ backgroundColor: Kit.white, marginHorizontal: 16, marginBottom: 24, padding: 16, borderRadius: 12, borderBottomWidth: 1, borderColor: Kit.rule }}>
-        <Text style={{ fontSize: 16, fontWeight: '700', color: Kit.ink, marginBottom: 12 }}>Bill Backup</Text>
+      <View style={{ backgroundColor: t.white, marginHorizontal: 16, marginBottom: 24, padding: 16, borderRadius: 12, borderBottomWidth: 1, borderColor: t.rule }}>
+        <Text style={{ fontSize: 16, fontWeight: '700', color: t.ink, marginBottom: 12 }}>Bill Backup</Text>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <Pressable
             onPress={handleExport}
-            style={{ flex: 1, backgroundColor: Kit.green, padding: 12, borderRadius: 8, alignItems: 'center' }}
+            style={{ flex: 1, backgroundColor: t.green, padding: 12, borderRadius: 8, alignItems: 'center' }}
           >
-            <Text style={{ color: Kit.white, fontWeight: '700' }}>Export</Text>
+            <Text style={{ color: t.white, fontWeight: '700' }}>Export</Text>
           </Pressable>
           <Pressable
             onPress={handleImport}
-            style={{ flex: 1, backgroundColor: Kit.white, padding: 12, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: Kit.green }}
+            style={{ flex: 1, backgroundColor: t.white, padding: 12, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: t.green }}
           >
-            <Text style={{ color: Kit.green, fontWeight: '700' }}>Import</Text>
+            <Text style={{ color: t.green, fontWeight: '700' }}>Import</Text>
           </Pressable>
         </View>
       </View>

@@ -24,12 +24,13 @@ import { calculateNetBalance } from '../../lib/ledger';
 import { rupees } from '../../lib/expenses';
 import type { Person } from '../../types/expense';
 import type { CounterpartyRef, LoanCounterpartyMapping } from '../../types/ledger';
-import { Kit } from '@/constants/KitTheme';
+import { useKit } from '@/context/ThemeContext';
+import { themes, type KitTokens } from '@/constants/Themes';
 
-const TEAL = Kit.green;
+let TEAL = '#00C4A0';
 const RED = '#EF4444';
-const GREY = Kit.sub;
-const LIGHT_BG = Kit.field;
+const GREY = themes.light.sub;
+const LIGHT_BG = themes.light.field;
 
 interface DeviceContactItem {
   id?: string;
@@ -38,6 +39,9 @@ interface DeviceContactItem {
 }
 
 export default function PeopleScreen() {
+  const { tokens: t } = useKit();
+  TEAL = t.green;
+  styles = makeStyles(t);
   const { loans, financialState, confirmLoanMapping } = useExpenses();
   const [people, setPeople] = useState<Person[]>([]);
   const [allPeople, setAllPeople] = useState<Person[]>([]);
@@ -429,7 +433,7 @@ export default function PeopleScreen() {
                   </Text>
                   <View style={styles.archivedButtonsRow}>
                     <Pressable
-                      style={[styles.confirmBtn, { backgroundColor: Kit.sub }]}
+                      style={[styles.confirmBtn, { backgroundColor: t.sub }]}
                       disabled={actionInProgress}
                       onPress={() =>
                         handleConfirmMapping(mapping.loanId, candidatePerson.id, {
@@ -783,16 +787,19 @@ export default function PeopleScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+let styles = makeStyles(themes.light);
+
+function makeStyles(t: KitTokens) {
+  return StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Kit.ground,
+    backgroundColor: t.ground,
   },
   headerBar: {
     backgroundColor: '#fff',
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: Kit.rule,
+    borderBottomColor: t.rule,
   },
   searchBox: {
     flexDirection: 'row',
@@ -805,7 +812,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: Kit.ink,
+    color: t.ink,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -860,7 +867,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: Kit.field,
+    borderBottomColor: t.field,
   },
   avatar: {
     width: 44,
@@ -882,7 +889,7 @@ const styles = StyleSheet.create({
   personName: {
     fontSize: 16,
     fontWeight: '600',
-    color: Kit.ink,
+    color: t.ink,
   },
   personPhone: {
     fontSize: 13,
@@ -934,7 +941,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: Kit.ink,
+    color: t.ink,
   },
   inputGroup: {
     marginBottom: 16,
@@ -952,7 +959,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 15,
-    color: Kit.ink,
+    color: t.ink,
   },
   helperText: {
     fontSize: 11,
@@ -1015,12 +1022,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: Kit.rule,
+    borderBottomColor: t.rule,
   },
   contactsTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: Kit.ink,
+    color: t.ink,
   },
   contactsSearchBox: {
     flexDirection: 'row',
@@ -1037,7 +1044,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: Kit.field,
+    borderBottomColor: t.field,
   },
   avatarSmall: {
     width: 36,
@@ -1056,7 +1063,7 @@ const styles = StyleSheet.create({
   contactName: {
     fontSize: 15,
     fontWeight: '600',
-    color: Kit.ink,
+    color: t.ink,
   },
   contactPhone: {
     fontSize: 13,
@@ -1091,7 +1098,7 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: Kit.rule,
+    borderColor: t.rule,
   },
   reviewCardTop: {
     flexDirection: 'row',
@@ -1102,7 +1109,7 @@ const styles = StyleSheet.create({
   reviewLoanName: {
     fontSize: 15,
     fontWeight: '700',
-    color: Kit.ink,
+    color: t.ink,
   },
   reviewLoanMeta: {
     fontSize: 12,
@@ -1133,7 +1140,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 6,
     borderTopWidth: 1,
-    borderTopColor: Kit.field,
+    borderTopColor: t.field,
     marginBottom: 8,
   },
   provBalanceLabel: {
@@ -1148,7 +1155,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Kit.ground,
+    backgroundColor: t.ground,
     borderRadius: 8,
     padding: 10,
   },
@@ -1161,7 +1168,7 @@ const styles = StyleSheet.create({
   candidateName: {
     fontSize: 14,
     fontWeight: '600',
-    color: Kit.ink,
+    color: t.ink,
     marginTop: 1,
   },
   candidatePhone: {
@@ -1181,7 +1188,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   ambiguousContainer: {
-    backgroundColor: Kit.ground,
+    backgroundColor: t.ground,
     borderRadius: 8,
     padding: 10,
   },
@@ -1191,7 +1198,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 6,
     borderTopWidth: 1,
-    borderTopColor: Kit.rule,
+    borderTopColor: t.rule,
     marginTop: 6,
   },
   archivedActionContainer: {
@@ -1217,4 +1224,5 @@ const styles = StyleSheet.create({
     gap: 8,
     justifyContent: 'flex-end',
   },
-});
+  });
+}

@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Animated, View, type ColorValue } from 'react-native';
-import { Kit } from '@/constants/KitTheme';
+import { useKit } from '@/context/ThemeContext';
 import { KitGear } from '@/components/kit/KitGear';
 
 const TEAL = '#10B8A0';
@@ -41,19 +41,20 @@ function TabIcon({ name, label, focused, color }: { name: keyof typeof Ionicons.
 }
 
 export default function TabLayout() {
+  const { tokens: t } = useKit();
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: Kit.green },
-        headerTintColor: Kit.white,
+        headerStyle: { backgroundColor: t.green },
+        headerTintColor: t.white,
         headerRight: () => <KitGear />,
         tabBarShowLabel: false,
         tabBarActiveTintColor: TEAL,
-        tabBarInactiveTintColor: Kit.ink,
+        tabBarInactiveTintColor: t.ink,
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
           height: 62,
-          backgroundColor: Kit.pill,
+          backgroundColor: t.pill,
           borderTopWidth: 0,
           elevation: 0,
           shadowOpacity: 0,

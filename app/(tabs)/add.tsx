@@ -11,7 +11,7 @@ import { parseReceipt } from '../../lib/receiptParser';
 import { parseAddParams } from '../../lib/scanPrefill';
 import type { Expense } from '../../types/expense';
 import { useKeyboardAware } from '../../hooks/useKeyboardAware';
-import { Kit } from '@/constants/KitTheme';
+import { useKit } from '@/context/ThemeContext';
 
 const TEAL = '#10B8A0';
 
@@ -40,6 +40,7 @@ function nativeModuleNames(): string[] {
 }
 
 export default function AddScreen() {
+  const { tokens: t } = useKit();
   const { addExpense, categories, addCategory, createSharedExpense } = useExpenses();
   const router = useRouter();
   const params = useLocalSearchParams();
@@ -265,7 +266,7 @@ export default function AddScreen() {
   return (
     <ScrollView
       ref={scrollViewRef}
-      style={{ flex: 1, backgroundColor: Kit.ground }}
+      style={{ flex: 1, backgroundColor: t.ground }}
       contentContainerStyle={{ padding: 16, paddingBottom: bottomPadding }}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
@@ -279,16 +280,16 @@ export default function AddScreen() {
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: Kit.white,
+          backgroundColor: t.white,
           borderWidth: 1,
-          borderColor: Kit.green,
+          borderColor: t.green,
           borderRadius: 16,
           paddingVertical: 12,
           marginBottom: scanning ? 8 : 12,
           opacity: scanning ? 0.6 : 1,
         }}
       >
-        <Text style={{ color: Kit.green, fontSize: 15, fontWeight: '700' }}>Scan bill</Text>
+        <Text style={{ color: t.green, fontSize: 15, fontWeight: '700' }}>Scan bill</Text>
       </Pressable>
       {scanning && (
         <View

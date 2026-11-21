@@ -29,14 +29,18 @@ import {
 } from '../../lib/statementService';
 import type { Loan, Person } from '../../types/expense';
 import type { CounterpartyRef, LedgerEntry, SettlementDirection } from '../../types/ledger';
-import { Kit } from '@/constants/KitTheme';
+import { useKit } from '@/context/ThemeContext';
+import { themes, type KitTokens } from '@/constants/Themes';
 
-const TEAL = Kit.green;
+let TEAL = '#00C4A0';
 const RED = '#EF4444';
-const GREY = Kit.sub;
-const LIGHT_BG = Kit.field;
+const GREY = themes.light.sub;
+const LIGHT_BG = themes.light.field;
 
 export default function PersonDetailsScreen() {
+  const { tokens: t } = useKit();
+  TEAL = t.green;
+  styles = makeStyles(t);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { expenses, loans, settleLoan, financialState, recordSettlement } = useExpenses();
   const [person, setPerson] = useState<Person | null>(null);
@@ -390,7 +394,7 @@ export default function PersonDetailsScreen() {
             <View style={styles.breakdownDivider} />
             <View style={styles.breakdownItem}>
               <Text style={styles.breakdownLabel}>Ledger Entries</Text>
-              <Text style={[styles.breakdownValue, { color: Kit.ink }]}>
+              <Text style={[styles.breakdownValue, { color: t.ink }]}>
                 {personEntries.length} {personEntries.length === 1 ? 'entry' : 'entries'}
               </Text>
             </View>
@@ -778,13 +782,13 @@ export default function PersonDetailsScreen() {
                           ? '#ECFDF5'
                           : statementData.balanceDirection === 'PAYABLE'
                           ? '#FEF2F2'
-                          : Kit.field,
+                          : t.field,
                       borderColor:
                         statementData.balanceDirection === 'RECEIVABLE'
                           ? '#A7F3D0'
                           : statementData.balanceDirection === 'PAYABLE'
                           ? '#FECACA'
-                          : Kit.rule,
+                          : t.rule,
                     },
                   ]}
                 >
@@ -908,10 +912,13 @@ export default function PersonDetailsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+let styles = makeStyles(themes.light);
+
+function makeStyles(t: KitTokens) {
+  return StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Kit.ground,
+    backgroundColor: t.ground,
   },
   centerContainer: {
     flex: 1,
@@ -940,7 +947,7 @@ const styles = StyleSheet.create({
     padding: 20,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: Kit.rule,
+    borderColor: t.rule,
     marginBottom: 16,
   },
   avatarLarge: {
@@ -960,7 +967,7 @@ const styles = StyleSheet.create({
   profileName: {
     fontSize: 20,
     fontWeight: '700',
-    color: Kit.ink,
+    color: t.ink,
   },
   badgeRow: {
     flexDirection: 'row',
@@ -988,7 +995,7 @@ const styles = StyleSheet.create({
     width: '100%',
     marginTop: 16,
     borderTopWidth: 1,
-    borderTopColor: Kit.field,
+    borderTopColor: t.field,
     paddingTop: 12,
   },
   phoneRow: {
@@ -999,7 +1006,7 @@ const styles = StyleSheet.create({
   phoneRaw: {
     fontSize: 15,
     fontWeight: '600',
-    color: Kit.ink,
+    color: t.ink,
   },
   phoneLabel: {
     fontSize: 12,
@@ -1030,13 +1037,13 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: Kit.rule,
+    borderColor: t.rule,
     marginBottom: 16,
   },
   cardHeaderTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: Kit.ink,
+    color: t.ink,
     marginBottom: 12,
   },
   balanceHeroRow: {
@@ -1045,7 +1052,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: Kit.field,
+    borderBottomColor: t.field,
   },
   balanceHeroLabel: {
     fontSize: 14,
@@ -1067,7 +1074,7 @@ const styles = StyleSheet.create({
   },
   breakdownDivider: {
     width: 1,
-    backgroundColor: Kit.rule,
+    backgroundColor: t.rule,
   },
   breakdownLabel: {
     fontSize: 12,
@@ -1084,7 +1091,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: Kit.rule,
+    borderColor: t.rule,
     marginBottom: 16,
   },
   emptySectionText: {
@@ -1097,12 +1104,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: Kit.field,
+    borderBottomColor: t.field,
   },
   transactionType: {
     fontSize: 14,
     fontWeight: '600',
-    color: Kit.ink,
+    color: t.ink,
   },
   transactionDate: {
     fontSize: 12,
@@ -1174,12 +1181,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: Kit.field,
+    borderBottomColor: t.field,
   },
   ledgerTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: Kit.ink,
+    color: t.ink,
     marginTop: 2,
   },
   ledgerNote: {
@@ -1254,7 +1261,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: Kit.ink,
+    color: t.ink,
   },
   modalSubtitle: {
     fontSize: 13,
@@ -1283,11 +1290,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: Kit.rule,
-    backgroundColor: Kit.ground,
+    borderColor: t.rule,
+    backgroundColor: t.ground,
   },
   directionChipActiveReceived: {
-    borderColor: Kit.green,
+    borderColor: t.green,
     backgroundColor: '#ECFDF5',
   },
   directionChipActiveSent: {
@@ -1300,18 +1307,18 @@ const styles = StyleSheet.create({
     color: GREY,
   },
   directionChipTextActive: {
-    color: Kit.ink,
+    color: t.ink,
     fontWeight: '700',
   },
   textInput: {
-    backgroundColor: Kit.ground,
+    backgroundColor: t.ground,
     borderWidth: 1,
     borderColor: '#D1D5DB',
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 14,
-    color: Kit.ink,
+    color: t.ink,
   },
   modalBtnRow: {
     flexDirection: 'row',
@@ -1326,7 +1333,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   modalCancelBtn: {
-    backgroundColor: Kit.field,
+    backgroundColor: t.field,
   },
   modalCancelBtnText: {
     color: GREY,
@@ -1376,13 +1383,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: Kit.rule,
+    borderBottomColor: t.rule,
     marginBottom: 12,
   },
   statementHeaderTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: Kit.ink,
+    color: t.ink,
   },
   statementHeaderSubtitle: {
     fontSize: 13,
@@ -1423,12 +1430,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: Kit.field,
+    borderBottomColor: t.field,
   },
   statementItemDesc: {
     fontSize: 14,
     fontWeight: '600',
-    color: Kit.ink,
+    color: t.ink,
   },
   statementItemDate: {
     fontSize: 12,
@@ -1443,7 +1450,7 @@ const styles = StyleSheet.create({
   statementItemAmount: {
     fontSize: 14,
     fontWeight: '700',
-    color: Kit.ink,
+    color: t.ink,
   },
   statementEmptyBox: {
     alignItems: 'center',
@@ -1462,4 +1469,5 @@ const styles = StyleSheet.create({
     marginTop: 20,
     marginBottom: 8,
   },
-});
+  });
+}

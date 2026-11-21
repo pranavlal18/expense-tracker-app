@@ -8,7 +8,7 @@ import { formatINR } from '../../lib/currency';
 import { buildMarkedDates } from '../../lib/calendar';
 import { ExpenseItem } from '../../components/ExpenseItem';
 import { EmptyState } from '../../components/EmptyState';
-import { Kit } from '@/constants/KitTheme';
+import { useKit } from '@/context/ThemeContext';
 
 export { buildMarkedDates };
 
@@ -21,6 +21,7 @@ function toTodayLocal(): string {
 }
 
 export default function CalendarScreen() {
+  const { tokens: t } = useKit();
   const { expenses } = useExpenses();
   const router = useRouter();
   const [selected, setSelected] = useState<string>(() => toTodayLocal());
@@ -31,35 +32,35 @@ export default function CalendarScreen() {
   const dayTotal = getDayTotal(expenses, selected);
 
   return (
-    <View style={{ flex: 1, backgroundColor: Kit.ground }}>
+    <View style={{ flex: 1, backgroundColor: t.ground }}>
       <Calendar
         markedDates={markedDates}
         onDayPress={(day) => setSelected(day.dateString)}
         theme={{
-          backgroundColor: Kit.ground,
-          calendarBackground: Kit.ground,
-          dayTextColor: Kit.ink,
-          monthTextColor: Kit.green,
+          backgroundColor: t.ground,
+          calendarBackground: t.ground,
+          dayTextColor: t.ink,
+          monthTextColor: t.green,
           textMonthFontWeight: '700',
-          selectedDayBackgroundColor: Kit.green,
-          selectedDayTextColor: Kit.white,
-          todayTextColor: Kit.blue,
-          dotColor: Kit.green,
-          arrowColor: Kit.green,
-          textDisabledColor: Kit.dim,
+          selectedDayBackgroundColor: t.green,
+          selectedDayTextColor: t.white,
+          todayTextColor: t.blue,
+          dotColor: t.green,
+          arrowColor: t.green,
+          textDisabledColor: t.dim,
           textDayFontSize: 15,
         }}
       />
-      <View style={{ flexDirection:'row', backgroundColor:Kit.field, borderRadius:22, padding:4, marginHorizontal:16, marginBottom:12 }}>
-        {(['Spends','Categories'] as const).map(t=>(
-          <Pressable key={t} onPress={()=>setTab(t)} style={{flex:1,borderRadius:18,paddingVertical:8,backgroundColor:tab===t?Kit.green:'transparent'}}>
-            <Text style={{textAlign:'center',fontSize:13,color:tab===t?Kit.white:Kit.sub,fontWeight:tab===t?'700':'400'}}>{t}</Text>
+      <View style={{ flexDirection:'row', backgroundColor:t.field, borderRadius:22, padding:4, marginHorizontal:16, marginBottom:12 }}>
+        {(['Spends','Categories'] as const).map(seg=>(
+          <Pressable key={seg} onPress={()=>setTab(seg)} style={{flex:1,borderRadius:18,paddingVertical:8,backgroundColor:tab===seg?t.green:'transparent'}}>
+            <Text style={{textAlign:'center',fontSize:13,color:tab===seg?t.white:t.sub,fontWeight:tab===seg?'700':'400'}}>{seg}</Text>
           </Pressable>
         ))}
       </View>
-      <View style={{ backgroundColor: Kit.white, marginHorizontal: 16, padding: 16, borderRadius: 16 }}>
-        <Text style={{ fontSize: 13, color: Kit.sub }}>{selected}</Text>
-        <Text style={{ fontSize: 22, fontWeight: '800', color: Kit.ink, fontVariant: ['tabular-nums'] }}>
+      <View style={{ backgroundColor: t.white, marginHorizontal: 16, padding: 16, borderRadius: 16 }}>
+        <Text style={{ fontSize: 13, color: t.sub }}>{selected}</Text>
+        <Text style={{ fontSize: 22, fontWeight: '800', color: t.ink, fontVariant: ['tabular-nums'] }}>
           {formatINR(dayTotal)}
         </Text>
       </View>
@@ -68,9 +69,9 @@ export default function CalendarScreen() {
           <EmptyState title="No expenses this day" cta={`Add for ${selected}`} />
           <Pressable
             onPress={() => router.push(`/add?date=${selected}`)}
-            style={{ backgroundColor: Kit.green, marginHorizontal: 16, padding: 12, borderRadius: 12, alignItems: 'center' }}
+            style={{ backgroundColor: t.green, marginHorizontal: 16, padding: 12, borderRadius: 12, alignItems: 'center' }}
           >
-            <Text style={{ color: Kit.white, fontWeight: '700' }}>{`Add for ${selected}`}</Text>
+            <Text style={{ color: t.white, fontWeight: '700' }}>{`Add for ${selected}`}</Text>
           </Pressable>
         </View>
       ) : (
