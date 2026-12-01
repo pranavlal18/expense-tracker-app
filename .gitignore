@@ -50,3 +50,12 @@ yarn-error.*
 eas-build.log
 gradle-build-error.log
 test.txt
+
+# local design references and tooling (not app source)
+/Finance Management Mobile App UI UX Kit for Budget Tracker Financial Prototype/
+.superpowers/
+.freebuff/
+
+# design/planning docs kept locally only
+docs/
+
